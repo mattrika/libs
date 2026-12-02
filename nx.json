@@ -46,5 +46,11 @@
                 "buildTargetName": "build"
             }
         }
-    ]
+    ],
+    "migrate": {
+        "agentic": false
+    },
+    "affected": {
+        "legacy": true
+    }
 }

@@ -7,13 +7,13 @@ export function toErrorCode(
     err: unknown,
     fallback: ContentfulStatusCode = INTERNAL_SERVER_ERROR,
 ): ContentfulStatusCode {
-    const value = (err as any)?.status ?? (err as any)?.cause
+    const code = Number((err as any)?.status ?? (err as any)?.cause)
 
-    if (value === undefined || value === null || Number.isNaN(value)) {
+    if (code === undefined || code === null || Number.isNaN(code)) {
         return fallback
     }
-    return typeof value === 'number'
-        ? (Math.max(value, 0) as ContentfulStatusCode)
+    return typeof code === 'number'
+        ? (Math.max(code, 0) as ContentfulStatusCode)
         : fallback
 }
 
