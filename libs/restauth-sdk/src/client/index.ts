@@ -458,3 +458,12 @@ export type {
     PutUsersByIdResponse,
     PutUsersByIdResponses,
 } from './types.gen'
+export { postLoginOtp, postLoginOtpConfirm } from './sdk.gen'
+export type {
+    PostLoginOtpData,
+    PostLoginOtpResponse,
+    PostLoginOtpResponses,
+    PostLoginOtpConfirmData,
+    PostLoginOtpConfirmResponse,
+    PostLoginOtpConfirmResponses,
+} from './types.gen'

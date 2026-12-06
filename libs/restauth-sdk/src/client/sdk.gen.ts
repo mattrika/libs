@@ -86,6 +86,7 @@ import {
     putProjectsByProjectIdResponseTransformer,
     putRolesByIdResponseTransformer,
     putUsersByIdResponseTransformer,
+    postLoginOtpConfirmResponseTransformer,
 } from './transformers.gen'
 import type {
     DeleteGroupsByGroupIdUsersByUserIdData,
@@ -314,6 +315,10 @@ import type {
     PutUsersByIdChangeIdResponses,
     PutUsersByIdData,
     PutUsersByIdResponses,
+    PostLoginOtpData,
+    PostLoginOtpResponses,
+    PostLoginOtpConfirmData,
+    PostLoginOtpConfirmResponses,
 } from './types.gen'
 
 export type Options<
@@ -2116,6 +2121,39 @@ export const putOrganizationsByOrganizationIdZonesByIdChangeId = <
         ThrowOnError
     >({
         url: '/organizations/{organizationId}/zones/{id}/change-id',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const postLoginOtp = <ThrowOnError extends boolean = false>(
+    options: Options<PostLoginOtpData, ThrowOnError>,
+): RequestResult<PostLoginOtpResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostLoginOtpResponses,
+        unknown,
+        ThrowOnError
+    >({
+        url: '/login/otp',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const postLoginOtpConfirm = <ThrowOnError extends boolean = false>(
+    options: Options<PostLoginOtpConfirmData, ThrowOnError>,
+): RequestResult<PostLoginOtpConfirmResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostLoginOtpConfirmResponses,
+        unknown,
+        ThrowOnError
+    >({
+        responseTransformer: postLoginOtpConfirmResponseTransformer,
+        url: '/login/otp/confirm',
         ...options,
         headers: {
             'Content-Type': 'application/json',
