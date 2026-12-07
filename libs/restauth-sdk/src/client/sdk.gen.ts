@@ -86,6 +86,7 @@ import {
     putProjectsByProjectIdResponseTransformer,
     putRolesByIdResponseTransformer,
     putUsersByIdResponseTransformer,
+    postLoginMagiclinkConfirmResponseTransformer,
     postLoginOtpConfirmResponseTransformer,
 } from './transformers.gen'
 import type {
@@ -315,6 +316,12 @@ import type {
     PutUsersByIdChangeIdResponses,
     PutUsersByIdData,
     PutUsersByIdResponses,
+    PostLogin2FaData,
+    PostLogin2FaResponses,
+    PostLoginMagiclinkData,
+    PostLoginMagiclinkResponses,
+    PostLoginMagiclinkConfirmData,
+    PostLoginMagiclinkConfirmResponses,
     PostLoginOtpData,
     PostLoginOtpResponses,
     PostLoginOtpConfirmData,
@@ -2121,6 +2128,55 @@ export const putOrganizationsByOrganizationIdZonesByIdChangeId = <
         ThrowOnError
     >({
         url: '/organizations/{organizationId}/zones/{id}/change-id',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const postLogin2Fa = <ThrowOnError extends boolean = false>(
+    options: Options<PostLogin2FaData, ThrowOnError>,
+): RequestResult<PostLogin2FaResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostLogin2FaResponses,
+        unknown,
+        ThrowOnError
+    >({
+        url: '/login/2fa',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const postLoginMagiclink = <ThrowOnError extends boolean = false>(
+    options: Options<PostLoginMagiclinkData, ThrowOnError>,
+): RequestResult<PostLoginMagiclinkResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostLoginMagiclinkResponses,
+        unknown,
+        ThrowOnError
+    >({
+        url: '/login/magiclink',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const postLoginMagiclinkConfirm = <ThrowOnError extends boolean = false>(
+    options: Options<PostLoginMagiclinkConfirmData, ThrowOnError>,
+): RequestResult<PostLoginMagiclinkConfirmResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostLoginMagiclinkConfirmResponses,
+        unknown,
+        ThrowOnError
+    >({
+        responseTransformer: postLoginMagiclinkConfirmResponseTransformer,
+        url: '/login/magiclink/confirm',
         ...options,
         headers: {
             'Content-Type': 'application/json',
