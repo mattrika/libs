@@ -458,3 +458,25 @@ export type {
     PutUsersByIdResponse,
     PutUsersByIdResponses,
 } from './types.gen'
+export { postLogin2Fa, postLoginOtp, postLoginOtpConfirm } from './sdk.gen'
+export type {
+    PostLogin2FaData,
+    PostLogin2FaResponse,
+    PostLogin2FaResponses,
+    PostLoginOtpData,
+    PostLoginOtpResponse,
+    PostLoginOtpResponses,
+    PostLoginOtpConfirmData,
+    PostLoginOtpConfirmResponse,
+    PostLoginOtpConfirmResponses,
+} from './types.gen'
+
+export { postLoginMagiclink, postLoginMagiclinkConfirm } from './sdk.gen'
+export type {
+    PostLoginMagiclinkData,
+    PostLoginMagiclinkResponses,
+    PostLoginMagiclinkResponse,
+    PostLoginMagiclinkConfirmData,
+    PostLoginMagiclinkConfirmResponses,
+    PostLoginMagiclinkConfirmResponse,
+} from './types.gen'

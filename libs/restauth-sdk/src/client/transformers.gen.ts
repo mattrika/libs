@@ -78,6 +78,8 @@ import type {
     PutProjectsByProjectIdResponse,
     PutRolesByIdResponse,
     PutUsersByIdResponse,
+    PostLoginMagiclinkConfirmResponse,
+    PostLoginOtpConfirmResponse,
 } from './types.gen'
 
 export const postAdminNewTokenResponseTransformer = async (
@@ -1567,3 +1569,131 @@ export const putOrganizationsByOrganizationIdZonesByIdResponseTransformer =
         }
         return data
     }
+
+export const postLoginMagiclinkConfirmResponseTransformer = async (
+    data: any,
+): Promise<PostLoginMagiclinkConfirmResponse> => {
+    if (data.data.user.lastLogin) {
+        data.data.user.lastLogin = new Date(data.data.user.lastLogin)
+    }
+    if (data.data.user.bannedAt) {
+        data.data.user.bannedAt = new Date(data.data.user.bannedAt)
+    }
+    if (data.data.user.verifiedAt) {
+        data.data.user.verifiedAt = new Date(data.data.user.verifiedAt)
+    }
+    if (data.data.user.createdAt) {
+        data.data.user.createdAt = new Date(data.data.user.createdAt)
+    }
+    if (data.data.user.updatedAt) {
+        data.data.user.updatedAt = new Date(data.data.user.updatedAt)
+    }
+    data.data.userIdentifiers = data.data.userIdentifiers.map((item: any) => {
+        if (item.verifiedAt) {
+            item.verifiedAt = new Date(item.verifiedAt)
+        }
+        if (item.createdAt) {
+            item.createdAt = new Date(item.createdAt)
+        }
+        if (item.updatedAt) {
+            item.updatedAt = new Date(item.updatedAt)
+        }
+        return item
+    })
+    if (data.data.role) {
+        if (data.data.role.createdAt) {
+            data.data.role.createdAt = new Date(data.data.role.createdAt)
+        }
+        if (data.data.role.updatedAt) {
+            data.data.role.updatedAt = new Date(data.data.role.updatedAt)
+        }
+    }
+    if (data.data.organization) {
+        if (data.data.organization.createdAt) {
+            data.data.organization.createdAt = new Date(
+                data.data.organization.createdAt,
+            )
+        }
+        if (data.data.organization.updatedAt) {
+            data.data.organization.updatedAt = new Date(
+                data.data.organization.updatedAt,
+            )
+        }
+    }
+    if (data.data.group) {
+        if (data.data.group.createdAt) {
+            data.data.group.createdAt = new Date(data.data.group.createdAt)
+        }
+        if (data.data.group.updatedAt) {
+            data.data.group.updatedAt = new Date(data.data.group.updatedAt)
+        }
+    }
+    if (data.data.lastLogin) {
+        data.data.lastLogin = new Date(data.data.lastLogin)
+    }
+    return data
+}
+
+export const postLoginOtpConfirmResponseTransformer = async (
+    data: any,
+): Promise<PostLoginOtpConfirmResponse> => {
+    if (data.data.user.lastLogin) {
+        data.data.user.lastLogin = new Date(data.data.user.lastLogin)
+    }
+    if (data.data.user.bannedAt) {
+        data.data.user.bannedAt = new Date(data.data.user.bannedAt)
+    }
+    if (data.data.user.verifiedAt) {
+        data.data.user.verifiedAt = new Date(data.data.user.verifiedAt)
+    }
+    if (data.data.user.createdAt) {
+        data.data.user.createdAt = new Date(data.data.user.createdAt)
+    }
+    if (data.data.user.updatedAt) {
+        data.data.user.updatedAt = new Date(data.data.user.updatedAt)
+    }
+    data.data.userIdentifiers = data.data.userIdentifiers.map((item: any) => {
+        if (item.verifiedAt) {
+            item.verifiedAt = new Date(item.verifiedAt)
+        }
+        if (item.createdAt) {
+            item.createdAt = new Date(item.createdAt)
+        }
+        if (item.updatedAt) {
+            item.updatedAt = new Date(item.updatedAt)
+        }
+        return item
+    })
+    if (data.data.role) {
+        if (data.data.role.createdAt) {
+            data.data.role.createdAt = new Date(data.data.role.createdAt)
+        }
+        if (data.data.role.updatedAt) {
+            data.data.role.updatedAt = new Date(data.data.role.updatedAt)
+        }
+    }
+    if (data.data.organization) {
+        if (data.data.organization.createdAt) {
+            data.data.organization.createdAt = new Date(
+                data.data.organization.createdAt,
+            )
+        }
+        if (data.data.organization.updatedAt) {
+            data.data.organization.updatedAt = new Date(
+                data.data.organization.updatedAt,
+            )
+        }
+    }
+    if (data.data.group) {
+        if (data.data.group.createdAt) {
+            data.data.group.createdAt = new Date(data.data.group.createdAt)
+        }
+        if (data.data.group.updatedAt) {
+            data.data.group.updatedAt = new Date(data.data.group.updatedAt)
+        }
+    }
+    if (data.data.lastLogin) {
+        data.data.lastLogin = new Date(data.data.lastLogin)
+    }
+    return data
+}

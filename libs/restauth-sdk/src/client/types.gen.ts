@@ -4582,3 +4582,283 @@ export type PutOrganizationsByOrganizationIdZonesByIdChangeIdResponses = {
 
 export type PutOrganizationsByOrganizationIdZonesByIdChangeIdResponse =
     PutOrganizationsByOrganizationIdZonesByIdChangeIdResponses[keyof PutOrganizationsByOrganizationIdZonesByIdChangeIdResponses]
+
+export type PostLogin2FaData = {
+    /**
+     * User Login Data
+     */
+    body: {
+        identifierValue: string
+        password: string
+    }
+    path?: never
+    query?: never
+    url: '/login/2fa'
+}
+
+export type PostLogin2FaResponses = {
+    /**
+     * Login code and challenge issued
+     */
+    200: {
+        data: {
+            code: number
+            challengeId: string
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostLogin2FaResponse =
+    PostLogin2FaResponses[keyof PostLogin2FaResponses]
+
+export type PostLoginMagiclinkData = {
+    /**
+     * Identifier for magic-link login
+     */
+    body: {
+        identifierValue: string
+    }
+    path?: never
+    query?: never
+    url: '/login/magiclink'
+}
+
+export type PostLoginMagiclinkResponses = {
+    /**
+     * Magic-link token issued
+     */
+    200: {
+        data: {
+            token: string
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostLoginMagiclinkResponse =
+    PostLoginMagiclinkResponses[keyof PostLoginMagiclinkResponses]
+
+export type PostLoginMagiclinkConfirmData = {
+    /**
+     * Magic-link token
+     */
+    body: {
+        token: string
+    }
+    path?: never
+    query?: never
+    url: '/login/magiclink/confirm'
+}
+
+export type PostLoginMagiclinkConfirmResponses = {
+    /**
+     * User logged in
+     */
+    200: {
+        data: {
+            user: {
+                id: string
+                firstName: string
+                lastName: string
+                defaultMembershipId: string | null
+                lastLogin: Date | null
+                bannedAt: Date | null
+                verifiedAt: Date | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            }
+            userIdentifiers: Array<{
+                id: string
+                userId: string
+                projectId: string
+                identifierType: string
+                identifierValue: string
+                verifiedAt: Date | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            role: {
+                id: string
+                name: string
+                description: string | null
+                organizationId: string | null
+                groupId: string
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            organization: {
+                id: string
+                name: string
+                groupId: string
+                projectId: string
+                creatorId: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            group: {
+                id: string
+                name: string
+                description: string | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            permissions: {
+                enabled: Array<string>
+                disabled: Array<string>
+            }
+            zones: Array<{
+                id: string
+                name: string
+            }>
+            branches: Array<{
+                id: string
+                name: string
+            }>
+            accessToken: string
+            refreshToken: string
+            lastLogin?: Date
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostLoginMagiclinkConfirmResponse =
+    PostLoginMagiclinkConfirmResponses[keyof PostLoginMagiclinkConfirmResponses]
+
+export type PostLoginOtpData = {
+    /**
+     * Email for OTP login
+     */
+    body: {
+        email: string
+    }
+    path?: never
+    query?: never
+    url: '/login/otp'
+}
+
+export type PostLoginOtpResponses = {
+    /**
+     * Login code and challenge issued
+     */
+    200: {
+        data: {
+            code: number
+            challengeId: string
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostLoginOtpResponse =
+    PostLoginOtpResponses[keyof PostLoginOtpResponses]
+
+export type PostLoginOtpConfirmData = {
+    /**
+     * Login Code and Challenge
+     */
+    body: {
+        code: number
+        challengeId: string
+    }
+    path?: never
+    query?: never
+    url: '/login/otp/confirm'
+}
+
+export type PostLoginOtpConfirmResponse =
+    PostLoginOtpConfirmResponses[keyof PostLoginOtpConfirmResponses]
+
+export type PostLoginOtpConfirmResponses = {
+    /**
+     * User logged in
+     */
+    200: {
+        data: {
+            user: {
+                id: string
+                firstName: string
+                lastName: string
+                defaultMembershipId: string | null
+                lastLogin: Date | null
+                bannedAt: Date | null
+                verifiedAt: Date | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            }
+            userIdentifiers: Array<{
+                id: string
+                userId: string
+                projectId: string
+                identifierType: string
+                identifierValue: string
+                verifiedAt: Date | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            role: {
+                id: string
+                name: string
+                description: string | null
+                organizationId: string | null
+                groupId: string
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            organization: {
+                id: string
+                name: string
+                groupId: string
+                projectId: string
+                creatorId: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            group: {
+                id: string
+                name: string
+                description: string | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            permissions: {
+                enabled: Array<string>
+                disabled: Array<string>
+            }
+            zones: Array<{
+                id: string
+                name: string
+            }>
+            branches: Array<{
+                id: string
+                name: string
+            }>
+            accessToken: string
+            refreshToken: string
+            lastLogin?: Date
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
