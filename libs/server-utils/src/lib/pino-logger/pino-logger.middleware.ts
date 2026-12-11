@@ -4,6 +4,7 @@ import { isProductionAppEnvironment } from '../predicates/is-prod'
 import {
     maskSensitive,
     safeRequestBody,
+    safeRequestPath,
     safeResponseBody,
 } from './logger.helpers'
 import { pinoLogger } from './pino-logger'
@@ -13,34 +14,25 @@ export const pinoLoggerMiddleware = (): MiddlewareHandler => {
 
     return async (c, next) => {
         const start = Date.now()
+        const query = maskSensitive(c.req.query())
+        const headers = maskSensitive(c.req.header())
+        const body =
+            c.req.method !== 'GET' ? await safeRequestBody(c.req) : undefined
 
         const childLogger = rootLogger.child({
             requestId: c.var['requestId'],
             req: {
                 method: c.req.method,
-                path: c.req.path,
-                query: c.req.query(),
-                headers: c.req.header(),
-                body:
-                    c.req.method !== 'GET'
-                        ? await safeRequestBody(c.req)
-                        : undefined,
+                path: safeRequestPath(c),
+                query,
+                headers,
+                body,
             },
         })
 
         c.set('logger', childLogger)
 
-        childLogger.debug(
-            {
-                query: maskSensitive(c.req.query()),
-                headers: maskSensitive(c.req.header()),
-                body:
-                    c.req.method !== 'GET'
-                        ? await safeRequestBody(c.req)
-                        : undefined,
-            },
-            'Incoming request',
-        )
+        childLogger.debug({ query, headers, body }, 'Incoming request')
 
         try {
             await next()
