@@ -1,27 +1,37 @@
 import fs from 'fs'
 import path from 'path'
-import type { HonoRequest } from 'hono'
+import type { Context, HonoRequest } from 'hono'
+import { matchedRoutes } from 'hono/route'
 
 const MAX_SIZE = 1024 * 1024 // 1MB
 
 const SENSITIVE_KEYS = new Set([
     'password',
+    'currentpassword',
     'confirmpassword',
+    'passwordconfirmation',
     'oldpassword',
     'newpassword',
     'token',
     'refreshtoken',
     'accesstoken',
+    'resettoken',
+    'verificationtoken',
     'secret',
     'secretkey',
     'apikey',
     'xapikey',
+    'xmerchantapikey',
+    'xwebhooksignature',
     'authorization',
     'cookie',
     'setcookie',
     'pin',
     'otp',
     'code',
+    'challengeid',
+    'claimcode',
+    'verificationcode',
     'invitetoken',
     'ticket',
     'clientsecret',
@@ -32,8 +42,11 @@ const SENSITIVE_KEYS = new Set([
 const normalizeKey = (key: string) => key.toLowerCase().replace(/[-_\s]/g, '')
 
 export function maskSensitive<T>(value: T, depth = 0): T {
-    if (value === null || typeof value !== 'object' || depth > 8) {
+    if (value === null || typeof value !== 'object') {
         return value
+    }
+    if (depth > 8) {
+        return '[REDACTED]' as T
     }
     if (Array.isArray(value)) {
         return value.map((item) => maskSensitive(item, depth + 1)) as T
@@ -47,6 +60,17 @@ export function maskSensitive<T>(value: T, depth = 0): T {
             : maskSensitive(entry, depth + 1)
     }
     return masked as T
+}
+
+export function safeRequestPath(c: Context): string {
+    const route = matchedRoutes(c).find(({ path }) => {
+        for (const [_, name] of path.matchAll(/\/:([\w-]+)/g)) {
+            if (SENSITIVE_KEYS.has(normalizeKey(name))) return true
+        }
+        return false
+    })
+
+    return route?.path ?? c.req.path
 }
 
 export async function safeResponseBody(res: Response) {
