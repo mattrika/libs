@@ -17,7 +17,7 @@ export type GetResponses = {
      */
     200: {
         data: {
-            port: number
+            status: 'ok'
         }
         message: string
         success: boolean
@@ -27,6 +27,39 @@ export type GetResponses = {
 }
 
 export type GetResponse = GetResponses[keyof GetResponses]
+
+export type GetHealthDetailsData = {
+    body?: never
+    path?: never
+    query?: never
+    url: '/health/details'
+}
+
+export type GetHealthDetailsResponses = {
+    /**
+     * Server configuration
+     */
+    200: {
+        data: {
+            port: number
+            env: string
+            logLevel: string
+            dbHost: string
+            dbPort: number
+            dbName: string
+            dbUser: string
+            backendUrl: string
+            frontendUrl: string
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type GetHealthDetailsResponse =
+    GetHealthDetailsResponses[keyof GetHealthDetailsResponses]
 
 export type GetV1ListErrorCodesData = {
     body?: never
@@ -1113,104 +1146,6 @@ export type PutInvitesByIdChangeIdResponses = {
 export type PutInvitesByIdChangeIdResponse =
     PutInvitesByIdChangeIdResponses[keyof PutInvitesByIdChangeIdResponses]
 
-export type DeleteMembershipsByIdZoneData = {
-    /**
-     * Input
-     */
-    body: {
-        zoneId: string
-    }
-    path: {
-        id: string
-    }
-    query?: never
-    url: '/memberships/{id}/zone'
-}
-
-export type DeleteMembershipsByIdZoneResponses = {
-    /**
-     * Removed from zone
-     */
-    200: {
-        data: {
-            [key: string]: unknown
-        }
-        message: string
-        success: boolean
-        error?: unknown
-        meta?: unknown
-    }
-}
-
-export type DeleteMembershipsByIdZoneResponse =
-    DeleteMembershipsByIdZoneResponses[keyof DeleteMembershipsByIdZoneResponses]
-
-export type PostMembershipsByIdZoneData = {
-    /**
-     * Input
-     */
-    body: {
-        zoneId: string
-        isDefault: boolean
-    }
-    path: {
-        id: string
-    }
-    query?: never
-    url: '/memberships/{id}/zone'
-}
-
-export type PostMembershipsByIdZoneResponses = {
-    /**
-     * Added to zone
-     */
-    200: {
-        data: {
-            membershipId: string
-            zoneId: string
-            createdAt: Date | null
-            updatedAt: Date | null
-        }
-        message: string
-        success: boolean
-        error?: unknown
-        meta?: unknown
-    }
-}
-
-export type PostMembershipsByIdZoneResponse =
-    PostMembershipsByIdZoneResponses[keyof PostMembershipsByIdZoneResponses]
-
-export type GetMembershipsZoneByZoneIdData = {
-    body?: never
-    path: {
-        zoneId: string
-    }
-    query?: never
-    url: '/memberships/zone/{zoneId}'
-}
-
-export type GetMembershipsZoneByZoneIdResponses = {
-    /**
-     * Added to zone
-     */
-    200: {
-        data: Array<{
-            membershipId: string
-            zoneId: string
-            createdAt: Date | null
-            updatedAt: Date | null
-        }>
-        message: string
-        success: boolean
-        error?: unknown
-        meta?: unknown
-    }
-}
-
-export type GetMembershipsZoneByZoneIdResponse =
-    GetMembershipsZoneByZoneIdResponses[keyof GetMembershipsZoneByZoneIdResponses]
-
 export type DeleteMembershipsByIdBranchData = {
     /**
      * Input
@@ -1281,12 +1216,7 @@ export type PostMembershipsByIdBranchResponse =
     PostMembershipsByIdBranchResponses[keyof PostMembershipsByIdBranchResponses]
 
 export type GetMembershipsBranchByIdData = {
-    /**
-     * Input
-     */
-    body: {
-        branchId: string
-    }
+    body?: never
     path: {
         id: string
     }
@@ -1391,6 +1321,108 @@ export type GetMembershipsByIdPermissionsResponses = {
 
 export type GetMembershipsByIdPermissionsResponse =
     GetMembershipsByIdPermissionsResponses[keyof GetMembershipsByIdPermissionsResponses]
+
+export type PutMembershipsByIdRoleData = {
+    /**
+     * New membership role
+     */
+    body: {
+        roleId: string
+    }
+    path: {
+        id: string
+    }
+    query?: never
+    url: '/memberships/{id}/role'
+}
+
+export type PutMembershipsByIdRoleErrors = {
+    /**
+     * Membership or eligible role not found
+     */
+    404: {
+        success: false
+        code: string
+        message: string
+        data: unknown
+        error?: string
+    }
+}
+
+export type PutMembershipsByIdRoleError =
+    PutMembershipsByIdRoleErrors[keyof PutMembershipsByIdRoleErrors]
+
+export type PutMembershipsByIdRoleResponses = {
+    /**
+     * Updated membership
+     */
+    200: {
+        data: {
+            id: string
+            userId: string
+            roleId: string
+            organizationId: string
+            groupId: string
+            projectId: string
+            createdAt: Date | null
+            updatedAt: Date | null
+            project: {
+                id: string
+                name: string
+                icon: string | null
+                color: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            user: {
+                id: string
+                firstName: string
+                lastName: string
+                defaultMembershipId: string | null
+                lastLogin: Date | null
+                bannedAt: Date | null
+                verifiedAt: Date | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            role: {
+                id: string
+                name: string
+                description: string | null
+                organizationId: string | null
+                groupId: string
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            group: {
+                id: string
+                name: string
+                description: string | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            organization: {
+                id: string
+                name: string
+                groupId: string
+                projectId: string
+                creatorId: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PutMembershipsByIdRoleResponse =
+    PutMembershipsByIdRoleResponses[keyof PutMembershipsByIdRoleResponses]
 
 export type DeleteMembershipsData = {
     /**
@@ -1710,6 +1742,104 @@ export type PutMembershipsByIdChangeIdResponses = {
 
 export type PutMembershipsByIdChangeIdResponse =
     PutMembershipsByIdChangeIdResponses[keyof PutMembershipsByIdChangeIdResponses]
+
+export type DeleteMembershipsByIdZoneData = {
+    /**
+     * Input
+     */
+    body: {
+        zoneId: string
+    }
+    path: {
+        id: string
+    }
+    query?: never
+    url: '/memberships/{id}/zone'
+}
+
+export type DeleteMembershipsByIdZoneResponses = {
+    /**
+     * Removed from zone
+     */
+    200: {
+        data: {
+            [key: string]: unknown
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type DeleteMembershipsByIdZoneResponse =
+    DeleteMembershipsByIdZoneResponses[keyof DeleteMembershipsByIdZoneResponses]
+
+export type PostMembershipsByIdZoneData = {
+    /**
+     * Input
+     */
+    body: {
+        zoneId: string
+        isDefault: boolean
+    }
+    path: {
+        id: string
+    }
+    query?: never
+    url: '/memberships/{id}/zone'
+}
+
+export type PostMembershipsByIdZoneResponses = {
+    /**
+     * Added to zone
+     */
+    200: {
+        data: {
+            membershipId: string
+            zoneId: string
+            createdAt: Date | null
+            updatedAt: Date | null
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostMembershipsByIdZoneResponse =
+    PostMembershipsByIdZoneResponses[keyof PostMembershipsByIdZoneResponses]
+
+export type GetMembershipsZoneByZoneIdData = {
+    body?: never
+    path: {
+        zoneId: string
+    }
+    query?: never
+    url: '/memberships/zone/{zoneId}'
+}
+
+export type GetMembershipsZoneByZoneIdResponses = {
+    /**
+     * Added to zone
+     */
+    200: {
+        data: Array<{
+            membershipId: string
+            zoneId: string
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type GetMembershipsZoneByZoneIdResponse =
+    GetMembershipsZoneByZoneIdResponses[keyof GetMembershipsZoneByZoneIdResponses]
 
 export type GetOrganizationsByUserByUserIdData = {
     body?: never
@@ -2489,6 +2619,377 @@ export type PutProjectsByProjectIdChangeIdResponses = {
 export type PutProjectsByProjectIdChangeIdResponse =
     PutProjectsByProjectIdChangeIdResponses[keyof PutProjectsByProjectIdChangeIdResponses]
 
+export type GetProjectsByProjectIdExportData = {
+    body?: never
+    path: {
+        projectId: string
+    }
+    query?: never
+    url: '/projects/{projectId}/export'
+}
+
+export type GetProjectsByProjectIdExportErrors = {
+    /**
+     * Project not found
+     */
+    404: {
+        data: {
+            [key: string]: unknown
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type GetProjectsByProjectIdExportError =
+    GetProjectsByProjectIdExportErrors[keyof GetProjectsByProjectIdExportErrors]
+
+export type GetProjectsByProjectIdExportResponses = {
+    /**
+     * Project export data
+     */
+    200: {
+        data: {
+            version: string
+            exportedAt: string
+            project: {
+                id: string
+                name: string
+                icon: string | null
+                color: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }
+            groups: Array<{
+                id: string
+                name: string
+                description: string | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            organizations: Array<{
+                id: string
+                name: string
+                groupId: string
+                projectId: string
+                creatorId: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            permissions: Array<{
+                id: string
+                name: string
+                description: string | null
+                projectId: string
+            }>
+            roles: Array<{
+                id: string
+                name: string
+                description: string | null
+                organizationId: string | null
+                groupId: string
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            users: Array<{
+                id: string
+                firstName: string
+                lastName: string
+                defaultMembershipId: string | null
+                lastLogin: Date | null
+                bannedAt: Date | null
+                verifiedAt: Date | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            userIdentifiers: Array<{
+                id: string
+                userId: string
+                projectId: string
+                identifierType: string
+                identifierValue: string
+                verifiedAt: Date | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            userPasswords: Array<{
+                userId: string
+                password: string
+                isTemporary?: boolean | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            memberships: Array<{
+                id: string
+                userId: string
+                roleId: string
+                organizationId: string
+                groupId: string
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            invites: Array<{
+                id: string
+                projectId: string
+                groupId: string
+                organizationId: string
+                roleId: string | null
+                identifierType: string
+                identifierValue: string
+                creatorId: string | null
+                token: string | null
+                expiresAt: Date | null
+                acceptedAt: Date | null
+                linkedUserId: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            secretKeys: Array<{
+                id: string
+                projectId: string
+                secretHash: string
+                expiresAt: Date | null
+                createdAt: Date | null
+            }>
+            groupPermissions: Array<{
+                groupId: string
+                permissionId: string
+                projectId: string | null
+            }>
+            rolePermissions: Array<{
+                roleId: string
+                permissionId: string
+                projectId: string | null
+            }>
+            zones: Array<{
+                id: string
+                name: string
+                description: string | null
+                organizationId: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            branches: Array<{
+                id: string
+                name: string
+                description: string | null
+                zoneId: string | null
+                organizationId: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            branchMemberships: Array<{
+                membershipId: string
+                branchId: string | null
+                isDefault?: boolean | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type GetProjectsByProjectIdExportResponse =
+    GetProjectsByProjectIdExportResponses[keyof GetProjectsByProjectIdExportResponses]
+
+export type PostProjectsImportData = {
+    body?: {
+        version: string
+        exportedAt: string
+        project: {
+            id: string
+            name: string
+            icon: string | null
+            color: string | null
+            createdAt: Date | null
+            updatedAt: Date | null
+        }
+        groups: Array<{
+            id: string
+            name: string
+            description: string | null
+            projectId: string
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+        organizations: Array<{
+            id: string
+            name: string
+            groupId: string
+            projectId: string
+            creatorId: string | null
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+        permissions: Array<{
+            id: string
+            name: string
+            description: string | null
+            projectId: string
+        }>
+        roles: Array<{
+            id: string
+            name: string
+            description: string | null
+            organizationId: string | null
+            groupId: string
+            projectId: string
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+        users: Array<{
+            id: string
+            firstName: string
+            lastName: string
+            defaultMembershipId: string | null
+            lastLogin: Date | null
+            bannedAt: Date | null
+            verifiedAt: Date | null
+            projectId: string
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+        userIdentifiers: Array<{
+            id: string
+            userId: string
+            projectId: string
+            identifierType: string
+            identifierValue: string
+            verifiedAt: Date | null
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+        userPasswords: Array<{
+            userId: string
+            password: string
+            isTemporary?: boolean | null
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+        memberships: Array<{
+            id: string
+            userId: string
+            roleId: string
+            organizationId: string
+            groupId: string
+            projectId: string
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+        invites: Array<{
+            id: string
+            projectId: string
+            groupId: string
+            organizationId: string
+            roleId: string | null
+            identifierType: string
+            identifierValue: string
+            creatorId: string | null
+            token: string | null
+            expiresAt: Date | null
+            acceptedAt: Date | null
+            linkedUserId: string | null
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+        secretKeys: Array<{
+            id: string
+            projectId: string
+            secretHash: string
+            expiresAt: Date | null
+            createdAt: Date | null
+        }>
+        groupPermissions: Array<{
+            groupId: string
+            permissionId: string
+            projectId: string | null
+        }>
+        rolePermissions: Array<{
+            roleId: string
+            permissionId: string
+            projectId: string | null
+        }>
+        zones: Array<{
+            id: string
+            name: string
+            description: string | null
+            organizationId: string | null
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+        branches: Array<{
+            id: string
+            name: string
+            description: string | null
+            zoneId: string | null
+            organizationId: string | null
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+        branchMemberships: Array<{
+            membershipId: string
+            branchId: string | null
+            isDefault?: boolean | null
+            createdAt: Date | null
+            updatedAt: Date | null
+        }>
+    }
+    path?: never
+    query?: never
+    url: '/projects/import'
+}
+
+export type PostProjectsImportErrors = {
+    /**
+     * Invalid import data
+     */
+    400: {
+        data: {
+            [key: string]: unknown
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostProjectsImportError =
+    PostProjectsImportErrors[keyof PostProjectsImportErrors]
+
+export type PostProjectsImportResponses = {
+    /**
+     * Imported project
+     */
+    200: {
+        data: {
+            id: string
+            name: string
+            icon: string | null
+            color: string | null
+            createdAt: Date | null
+            updatedAt: Date | null
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostProjectsImportResponse =
+    PostProjectsImportResponses[keyof PostProjectsImportResponses]
+
 export type DeleteRolesByIdPermissionsData = {
     /**
      * Input
@@ -2976,7 +3477,6 @@ export type DeleteSecretKeysByIdResponses = {
         data: {
             id: string
             projectId: string
-            secretHash: string
             expiresAt: Date | null
             createdAt: Date | null
         }
@@ -3037,11 +3537,18 @@ export type PostUsersByIdIdentifierAddData = {
 
 export type PostUsersByIdIdentifierAddResponses = {
     /**
-     * Created
+     * OK
      */
     200: {
         data: {
-            token: string
+            id: string
+            userId: string
+            projectId: string
+            identifierType: string
+            identifierValue: string
+            verifiedAt: Date | null
+            createdAt: Date | null
+            updatedAt: Date | null
         }
         message: string
         success: boolean
@@ -3053,22 +3560,17 @@ export type PostUsersByIdIdentifierAddResponses = {
 export type PostUsersByIdIdentifierAddResponse =
     PostUsersByIdIdentifierAddResponses[keyof PostUsersByIdIdentifierAddResponses]
 
-export type PostUsersByIdIdentifierDeleteData = {
-    /**
-     * User Login Data
-     */
-    body: {
-        identifierType: string
-        identifierValue: string
-    }
+export type DeleteUsersByUserIdIdentifierByIdentifierIdData = {
+    body?: never
     path: {
-        id: string
+        userId: string
+        identifierId: string
     }
     query?: never
-    url: '/users/{id}/identifier/delete'
+    url: '/users/{userId}/identifier/{identifierId}'
 }
 
-export type PostUsersByIdIdentifierDeleteResponses = {
+export type DeleteUsersByUserIdIdentifierByIdentifierIdResponses = {
     /**
      * Deleted
      */
@@ -3083,8 +3585,8 @@ export type PostUsersByIdIdentifierDeleteResponses = {
     }
 }
 
-export type PostUsersByIdIdentifierDeleteResponse =
-    PostUsersByIdIdentifierDeleteResponses[keyof PostUsersByIdIdentifierDeleteResponses]
+export type DeleteUsersByUserIdIdentifierByIdentifierIdResponse =
+    DeleteUsersByUserIdIdentifierByIdentifierIdResponses[keyof DeleteUsersByUserIdIdentifierByIdentifierIdResponses]
 
 export type GetUsersByIdIdentifiersData = {
     body?: never
@@ -3461,6 +3963,288 @@ export type PostUsersByIdPasswordChangeResponses = {
 export type PostUsersByIdPasswordChangeResponse =
     PostUsersByIdPasswordChangeResponses[keyof PostUsersByIdPasswordChangeResponses]
 
+export type PostLogin2FaData = {
+    /**
+     * User Login Data
+     */
+    body: {
+        identifierValue: string
+        password: string
+    }
+    path?: never
+    query?: never
+    url: '/login/2fa'
+}
+
+export type PostLogin2FaResponses = {
+    /**
+     * Login code and challenge issued
+     */
+    200: {
+        data: {
+            code: number
+            challengeId: string
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostLogin2FaResponse =
+    PostLogin2FaResponses[keyof PostLogin2FaResponses]
+
+export type PostLoginOtpData = {
+    /**
+     * Identifier for OTP login
+     */
+    body: {
+        identifierValue: string
+    }
+    path?: never
+    query?: never
+    url: '/login/otp'
+}
+
+export type PostLoginOtpResponses = {
+    /**
+     * Login code and challenge issued
+     */
+    200: {
+        data: {
+            code: number
+            challengeId: string
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostLoginOtpResponse =
+    PostLoginOtpResponses[keyof PostLoginOtpResponses]
+
+export type PostLoginOtpConfirmData = {
+    /**
+     * Login Code and Challenge
+     */
+    body: {
+        code: number
+        challengeId: string
+        requireTwoFactor?: boolean
+    }
+    path?: never
+    query?: never
+    url: '/login/otp/confirm'
+}
+
+export type PostLoginOtpConfirmResponses = {
+    /**
+     * User logged in
+     */
+    200: {
+        data: {
+            user: {
+                id: string
+                firstName: string
+                lastName: string
+                defaultMembershipId: string | null
+                lastLogin: Date | null
+                bannedAt: Date | null
+                verifiedAt: Date | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            }
+            userIdentifiers: Array<{
+                id: string
+                userId: string
+                projectId: string
+                identifierType: string
+                identifierValue: string
+                verifiedAt: Date | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            role: {
+                id: string
+                name: string
+                description: string | null
+                organizationId: string | null
+                groupId: string
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            organization: {
+                id: string
+                name: string
+                groupId: string
+                projectId: string
+                creatorId: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            group: {
+                id: string
+                name: string
+                description: string | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            permissions: {
+                enabled: Array<string>
+                disabled: Array<string>
+            }
+            zones: Array<{
+                id: string
+                name: string
+            }>
+            branches: Array<{
+                id: string
+                name: string
+            }>
+            accessToken: string
+            refreshToken: string
+            lastLogin?: Date
+            identifierValue: string | null
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostLoginOtpConfirmResponse =
+    PostLoginOtpConfirmResponses[keyof PostLoginOtpConfirmResponses]
+
+export type PostLoginMagiclinkData = {
+    /**
+     * Identifier for magic-link login
+     */
+    body: {
+        identifierValue: string
+    }
+    path?: never
+    query?: never
+    url: '/login/magiclink'
+}
+
+export type PostLoginMagiclinkResponses = {
+    /**
+     * Magic-link token issued
+     */
+    200: {
+        data: {
+            token: string
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostLoginMagiclinkResponse =
+    PostLoginMagiclinkResponses[keyof PostLoginMagiclinkResponses]
+
+export type PostLoginMagiclinkConfirmData = {
+    /**
+     * Magic-link token
+     */
+    body: {
+        token: string
+    }
+    path?: never
+    query?: never
+    url: '/login/magiclink/confirm'
+}
+
+export type PostLoginMagiclinkConfirmResponses = {
+    /**
+     * User logged in
+     */
+    200: {
+        data: {
+            user: {
+                id: string
+                firstName: string
+                lastName: string
+                defaultMembershipId: string | null
+                lastLogin: Date | null
+                bannedAt: Date | null
+                verifiedAt: Date | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            }
+            userIdentifiers: Array<{
+                id: string
+                userId: string
+                projectId: string
+                identifierType: string
+                identifierValue: string
+                verifiedAt: Date | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            role: {
+                id: string
+                name: string
+                description: string | null
+                organizationId: string | null
+                groupId: string
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            organization: {
+                id: string
+                name: string
+                groupId: string
+                projectId: string
+                creatorId: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            group: {
+                id: string
+                name: string
+                description: string | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            permissions: {
+                enabled: Array<string>
+                disabled: Array<string>
+            }
+            zones: Array<{
+                id: string
+                name: string
+            }>
+            branches: Array<{
+                id: string
+                name: string
+            }>
+            accessToken: string
+            refreshToken: string
+            lastLogin?: Date
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostLoginMagiclinkConfirmResponse =
+    PostLoginMagiclinkConfirmResponses[keyof PostLoginMagiclinkConfirmResponses]
+
 export type PostUsersLoginData = {
     /**
      * User Login Data
@@ -3559,6 +4343,105 @@ export type PostUsersLoginResponses = {
 
 export type PostUsersLoginResponse =
     PostUsersLoginResponses[keyof PostUsersLoginResponses]
+
+export type PostUsersPasswordData = {
+    /**
+     * User Login Data
+     */
+    body: {
+        identifierValue: string
+        password: string
+    }
+    path?: never
+    query?: {
+        groupId?: string
+        organizationId?: string
+        roleId?: string
+        membershipId?: string
+    }
+    url: '/users/password'
+}
+
+export type PostUsersPasswordResponses = {
+    /**
+     * User logged in
+     */
+    200: {
+        data: {
+            user: {
+                id: string
+                firstName: string
+                lastName: string
+                defaultMembershipId: string | null
+                lastLogin: Date | null
+                bannedAt: Date | null
+                verifiedAt: Date | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            }
+            userIdentifiers: Array<{
+                id: string
+                userId: string
+                projectId: string
+                identifierType: string
+                identifierValue: string
+                verifiedAt: Date | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            }>
+            role: {
+                id: string
+                name: string
+                description: string | null
+                organizationId: string | null
+                groupId: string
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            organization: {
+                id: string
+                name: string
+                groupId: string
+                projectId: string
+                creatorId: string | null
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            group: {
+                id: string
+                name: string
+                description: string | null
+                projectId: string
+                createdAt: Date | null
+                updatedAt: Date | null
+            } | null
+            permissions: {
+                enabled: Array<string>
+                disabled: Array<string>
+            }
+            zones: Array<{
+                id: string
+                name: string
+            }>
+            branches: Array<{
+                id: string
+                name: string
+            }>
+            accessToken: string
+            refreshToken: string
+            lastLogin?: Date
+        }
+        message: string
+        success: boolean
+        error?: unknown
+        meta?: unknown
+    }
+}
+
+export type PostUsersPasswordResponse =
+    PostUsersPasswordResponses[keyof PostUsersPasswordResponses]
 
 export type PostUsersLoginSwitchData = {
     body?: never
@@ -4582,283 +5465,3 @@ export type PutOrganizationsByOrganizationIdZonesByIdChangeIdResponses = {
 
 export type PutOrganizationsByOrganizationIdZonesByIdChangeIdResponse =
     PutOrganizationsByOrganizationIdZonesByIdChangeIdResponses[keyof PutOrganizationsByOrganizationIdZonesByIdChangeIdResponses]
-
-export type PostLogin2FaData = {
-    /**
-     * User Login Data
-     */
-    body: {
-        identifierValue: string
-        password: string
-    }
-    path?: never
-    query?: never
-    url: '/login/2fa'
-}
-
-export type PostLogin2FaResponses = {
-    /**
-     * Login code and challenge issued
-     */
-    200: {
-        data: {
-            code: number
-            challengeId: string
-        }
-        message: string
-        success: boolean
-        error?: unknown
-        meta?: unknown
-    }
-}
-
-export type PostLogin2FaResponse =
-    PostLogin2FaResponses[keyof PostLogin2FaResponses]
-
-export type PostLoginMagiclinkData = {
-    /**
-     * Identifier for magic-link login
-     */
-    body: {
-        identifierValue: string
-    }
-    path?: never
-    query?: never
-    url: '/login/magiclink'
-}
-
-export type PostLoginMagiclinkResponses = {
-    /**
-     * Magic-link token issued
-     */
-    200: {
-        data: {
-            token: string
-        }
-        message: string
-        success: boolean
-        error?: unknown
-        meta?: unknown
-    }
-}
-
-export type PostLoginMagiclinkResponse =
-    PostLoginMagiclinkResponses[keyof PostLoginMagiclinkResponses]
-
-export type PostLoginMagiclinkConfirmData = {
-    /**
-     * Magic-link token
-     */
-    body: {
-        token: string
-    }
-    path?: never
-    query?: never
-    url: '/login/magiclink/confirm'
-}
-
-export type PostLoginMagiclinkConfirmResponses = {
-    /**
-     * User logged in
-     */
-    200: {
-        data: {
-            user: {
-                id: string
-                firstName: string
-                lastName: string
-                defaultMembershipId: string | null
-                lastLogin: Date | null
-                bannedAt: Date | null
-                verifiedAt: Date | null
-                projectId: string
-                createdAt: Date | null
-                updatedAt: Date | null
-            }
-            userIdentifiers: Array<{
-                id: string
-                userId: string
-                projectId: string
-                identifierType: string
-                identifierValue: string
-                verifiedAt: Date | null
-                createdAt: Date | null
-                updatedAt: Date | null
-            }>
-            role: {
-                id: string
-                name: string
-                description: string | null
-                organizationId: string | null
-                groupId: string
-                projectId: string
-                createdAt: Date | null
-                updatedAt: Date | null
-            } | null
-            organization: {
-                id: string
-                name: string
-                groupId: string
-                projectId: string
-                creatorId: string | null
-                createdAt: Date | null
-                updatedAt: Date | null
-            } | null
-            group: {
-                id: string
-                name: string
-                description: string | null
-                projectId: string
-                createdAt: Date | null
-                updatedAt: Date | null
-            } | null
-            permissions: {
-                enabled: Array<string>
-                disabled: Array<string>
-            }
-            zones: Array<{
-                id: string
-                name: string
-            }>
-            branches: Array<{
-                id: string
-                name: string
-            }>
-            accessToken: string
-            refreshToken: string
-            lastLogin?: Date
-        }
-        message: string
-        success: boolean
-        error?: unknown
-        meta?: unknown
-    }
-}
-
-export type PostLoginMagiclinkConfirmResponse =
-    PostLoginMagiclinkConfirmResponses[keyof PostLoginMagiclinkConfirmResponses]
-
-export type PostLoginOtpData = {
-    /**
-     * Email for OTP login
-     */
-    body: {
-        email: string
-    }
-    path?: never
-    query?: never
-    url: '/login/otp'
-}
-
-export type PostLoginOtpResponses = {
-    /**
-     * Login code and challenge issued
-     */
-    200: {
-        data: {
-            code: number
-            challengeId: string
-        }
-        message: string
-        success: boolean
-        error?: unknown
-        meta?: unknown
-    }
-}
-
-export type PostLoginOtpResponse =
-    PostLoginOtpResponses[keyof PostLoginOtpResponses]
-
-export type PostLoginOtpConfirmData = {
-    /**
-     * Login Code and Challenge
-     */
-    body: {
-        code: number
-        challengeId: string
-    }
-    path?: never
-    query?: never
-    url: '/login/otp/confirm'
-}
-
-export type PostLoginOtpConfirmResponse =
-    PostLoginOtpConfirmResponses[keyof PostLoginOtpConfirmResponses]
-
-export type PostLoginOtpConfirmResponses = {
-    /**
-     * User logged in
-     */
-    200: {
-        data: {
-            user: {
-                id: string
-                firstName: string
-                lastName: string
-                defaultMembershipId: string | null
-                lastLogin: Date | null
-                bannedAt: Date | null
-                verifiedAt: Date | null
-                projectId: string
-                createdAt: Date | null
-                updatedAt: Date | null
-            }
-            userIdentifiers: Array<{
-                id: string
-                userId: string
-                projectId: string
-                identifierType: string
-                identifierValue: string
-                verifiedAt: Date | null
-                createdAt: Date | null
-                updatedAt: Date | null
-            }>
-            role: {
-                id: string
-                name: string
-                description: string | null
-                organizationId: string | null
-                groupId: string
-                projectId: string
-                createdAt: Date | null
-                updatedAt: Date | null
-            } | null
-            organization: {
-                id: string
-                name: string
-                groupId: string
-                projectId: string
-                creatorId: string | null
-                createdAt: Date | null
-                updatedAt: Date | null
-            } | null
-            group: {
-                id: string
-                name: string
-                description: string | null
-                projectId: string
-                createdAt: Date | null
-                updatedAt: Date | null
-            } | null
-            permissions: {
-                enabled: Array<string>
-                disabled: Array<string>
-            }
-            zones: Array<{
-                id: string
-                name: string
-            }>
-            branches: Array<{
-                id: string
-                name: string
-            }>
-            accessToken: string
-            refreshToken: string
-            lastLogin?: Date
-        }
-        message: string
-        success: boolean
-        error?: unknown
-        meta?: unknown
-    }
-}
