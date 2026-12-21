@@ -1,4 +1,5 @@
 import { ErrorHandler } from 'hono'
+import { safeRequestPath } from '../pino-logger/logger.helpers'
 import { toErrorCode } from './error.util'
 
 export function onErrorFn(debugLog = true): ErrorHandler {
@@ -20,7 +21,7 @@ export function onErrorFn(debugLog = true): ErrorHandler {
         logger.error(
             {
                 err,
-                path: c.req.path,
+                path: safeRequestPath(c),
                 method: c.req.method,
             },
             'Request failed',
