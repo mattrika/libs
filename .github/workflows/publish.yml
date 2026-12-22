@@ -68,5 +68,15 @@ jobs:
             - name: Verify npm auth
               run: pnpm whoami
 
-            - run: pnpm publish --access public --no-git-checks
+            - name: Publish npm package
+              shell: bash
+              run: |
+                  version="${GITHUB_REF_NAME##*-v}"
+                  npm_tag=latest
+
+                  if [[ "$version" == *-beta.* ]]; then
+                      npm_tag=beta
+                  fi
+
+                  pnpm publish --access public --no-git-checks --tag "$npm_tag"
               working-directory: ${{ steps.pkg.outputs.dist }}

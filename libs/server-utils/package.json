@@ -1,6 +1,6 @@
 {
     "name": "@mattrika/server-utils",
-    "version": "1.1.1",
+    "version": "1.2.0-beta.0",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -10,6 +10,9 @@
         "access": "public"
     },
     "dependencies": {
+        "@heyputer/kv.js": "^0.2.1",
+        "destr": "^2.0.5",
+        "redis": "^6.4.0",
         "tslib": "^2.3.0"
     },
     "peerDependencies": {

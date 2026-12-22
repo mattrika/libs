@@ -184,6 +184,55 @@ import { zCommonQuery, zId, zPassword } from '@mattrika/server-utils'
 
 ### `services/` — Services
 
+#### Redis Service
+
+##### `createRedisClient(options?)`
+
+Creates a Redis client with shared connection and error logging. Pass Redis
+connection options from the consuming application's environment configuration.
+By default, offline command queuing is disabled and commands time out after
+1,000 milliseconds, including commands already sent to Redis. Supplied options
+override these defaults. The application connects the client during startup.
+
+```typescript
+import { createCache, createRedisClient } from '@mattrika/server-utils'
+
+const redisClient = createRedisClient({
+    password: config.redisPassword,
+    socket: {
+        host: config.redisHost,
+        port: config.redisPort,
+    },
+})
+const cache = createCache(redisClient)
+
+await redisClient.connect()
+```
+
+#### Cache Service
+
+##### `createCache(redisClient?)`
+
+Creates a cache with its own in-memory store. Pass a connected Node Redis
+client to share entries across application instances. The application manages
+the connection. The cache uses local memory when Redis is unavailable, with a
+maximum fallback TTL of 300 seconds. All TTLs are in seconds.
+
+```typescript
+import { createCache } from '@mattrika/server-utils'
+
+const cache = createCache(redisClient)
+
+await cache.doCache('user:42', { name: 'Ada' }, 60)
+const user = await cache.fromCache<{ name: string }>('user:42')
+await cache.deleteCacheByPrefix('user:')
+```
+
+`reserveCacheKey` returns `true` when it claims a key, `false` when the key
+already exists, and `null` when neither store could make the reservation.
+`releaseCacheKey` removes a reservation only when its value matches.
+Reservations made during a Redis outage are local to the process.
+
 #### `CryptoService`
 
 Static helpers for password hashing and secure random string generation.

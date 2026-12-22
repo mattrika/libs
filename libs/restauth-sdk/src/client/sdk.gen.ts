@@ -43,6 +43,7 @@ import {
     getOrganizationsByOwnerByUserIdResponseTransformer,
     getOrganizationsByUserByUserIdResponseTransformer,
     getOrganizationsResponseTransformer,
+    getProjectsByProjectIdExportResponseTransformer,
     getProjectsByProjectIdResponseTransformer,
     getProjectsResponseTransformer,
     getRolesByIdResponseTransformer,
@@ -62,32 +63,36 @@ import {
     postAdminNewTokenResponseTransformer,
     postGroupsResponseTransformer,
     postInvitesResponseTransformer,
+    postLoginMagiclinkConfirmResponseTransformer,
+    postLoginOtpConfirmResponseTransformer,
     postMembershipsByIdBranchResponseTransformer,
     postMembershipsByIdZoneResponseTransformer,
     postMembershipsResponseTransformer,
     postOrganizationsByOrganizationIdBranchesResponseTransformer,
     postOrganizationsByOrganizationIdZonesResponseTransformer,
     postOrganizationsResponseTransformer,
+    postProjectsImportResponseTransformer,
     postProjectsResponseTransformer,
     postRolesResponseTransformer,
     postSecretKeysResponseTransformer,
     postUserPasswordsUpsertResponseTransformer,
+    postUsersByIdIdentifierAddResponseTransformer,
     postUsersByIdPasswordChangeResponseTransformer,
     postUsersLoginResponseTransformer,
     postUsersLoginSwitchResponseTransformer,
     postUsersPasswordResetByTokenResponseTransformer,
+    postUsersPasswordResponseTransformer,
     postUsersRegisterResponseTransformer,
     postUsersResponseTransformer,
     putGroupsByIdResponseTransformer,
     putInvitesByIdResponseTransformer,
+    putMembershipsByIdRoleResponseTransformer,
     putOrganizationsByIdResponseTransformer,
     putOrganizationsByOrganizationIdBranchesByIdResponseTransformer,
     putOrganizationsByOrganizationIdZonesByIdResponseTransformer,
     putProjectsByProjectIdResponseTransformer,
     putRolesByIdResponseTransformer,
     putUsersByIdResponseTransformer,
-    postLoginMagiclinkConfirmResponseTransformer,
-    postLoginOtpConfirmResponseTransformer,
 } from './transformers.gen'
 import type {
     DeleteGroupsByGroupIdUsersByUserIdData,
@@ -124,6 +129,8 @@ import type {
     DeleteUsersByIdMembershipsByMembershipIdData,
     DeleteUsersByIdMembershipsByMembershipIdResponses,
     DeleteUsersByIdResponses,
+    DeleteUsersByUserIdIdentifierByIdentifierIdData,
+    DeleteUsersByUserIdIdentifierByIdentifierIdResponses,
     DeleteUsersData,
     DeleteUsersErrors,
     DeleteUsersResponses,
@@ -138,6 +145,8 @@ import type {
     GetGroupsMyData,
     GetGroupsMyResponses,
     GetGroupsResponses,
+    GetHealthDetailsData,
+    GetHealthDetailsResponses,
     GetInvitesByIdData,
     GetInvitesByIdResponses,
     GetInvitesData,
@@ -183,6 +192,9 @@ import type {
     GetPermissionsData,
     GetPermissionsResponses,
     GetProjectsByProjectIdData,
+    GetProjectsByProjectIdExportData,
+    GetProjectsByProjectIdExportErrors,
+    GetProjectsByProjectIdExportResponses,
     GetProjectsByProjectIdResponses,
     GetProjectsData,
     GetProjectsResponses,
@@ -229,6 +241,16 @@ import type {
     PostGroupsResponses,
     PostInvitesData,
     PostInvitesResponses,
+    PostLogin2FaData,
+    PostLogin2FaResponses,
+    PostLoginMagiclinkConfirmData,
+    PostLoginMagiclinkConfirmResponses,
+    PostLoginMagiclinkData,
+    PostLoginMagiclinkResponses,
+    PostLoginOtpConfirmData,
+    PostLoginOtpConfirmResponses,
+    PostLoginOtpData,
+    PostLoginOtpResponses,
     PostMembershipsByIdBranchData,
     PostMembershipsByIdBranchResponses,
     PostMembershipsByIdZoneData,
@@ -244,6 +266,9 @@ import type {
     PostPermissionsData,
     PostPermissionsResponses,
     PostProjectsData,
+    PostProjectsImportData,
+    PostProjectsImportErrors,
+    PostProjectsImportResponses,
     PostProjectsResponses,
     PostRolesByIdPermissionsData,
     PostRolesByIdPermissionsResponses,
@@ -256,8 +281,6 @@ import type {
     PostUserPasswordsUpsertResponses,
     PostUsersByIdIdentifierAddData,
     PostUsersByIdIdentifierAddResponses,
-    PostUsersByIdIdentifierDeleteData,
-    PostUsersByIdIdentifierDeleteResponses,
     PostUsersByIdNewVerificationTokenData,
     PostUsersByIdNewVerificationTokenResponses,
     PostUsersByIdPasswordChangeData,
@@ -269,10 +292,12 @@ import type {
     PostUsersLoginSwitchResponses,
     PostUsersLogoutData,
     PostUsersLogoutResponses,
+    PostUsersPasswordData,
     PostUsersPasswordForgotData,
     PostUsersPasswordForgotResponses,
     PostUsersPasswordResetByTokenData,
     PostUsersPasswordResetByTokenResponses,
+    PostUsersPasswordResponses,
     PostUsersRegisterData,
     PostUsersRegisterResponses,
     PostUsersResponses,
@@ -290,6 +315,9 @@ import type {
     PutInvitesByIdResponses,
     PutMembershipsByIdChangeIdData,
     PutMembershipsByIdChangeIdResponses,
+    PutMembershipsByIdRoleData,
+    PutMembershipsByIdRoleErrors,
+    PutMembershipsByIdRoleResponses,
     PutOrganizationsByIdChangeIdData,
     PutOrganizationsByIdChangeIdResponses,
     PutOrganizationsByIdData,
@@ -316,16 +344,6 @@ import type {
     PutUsersByIdChangeIdResponses,
     PutUsersByIdData,
     PutUsersByIdResponses,
-    PostLogin2FaData,
-    PostLogin2FaResponses,
-    PostLoginMagiclinkData,
-    PostLoginMagiclinkResponses,
-    PostLoginMagiclinkConfirmData,
-    PostLoginMagiclinkConfirmResponses,
-    PostLoginOtpData,
-    PostLoginOtpResponses,
-    PostLoginOtpConfirmData,
-    PostLoginOtpConfirmResponses,
 } from './types.gen'
 
 export type Options<
@@ -353,6 +371,15 @@ export const get = <ThrowOnError extends boolean = false>(
         url: '/',
         ...options,
     })
+
+export const getHealthDetails = <ThrowOnError extends boolean = false>(
+    options?: Options<GetHealthDetailsData, ThrowOnError>,
+): RequestResult<GetHealthDetailsResponses, unknown, ThrowOnError> =>
+    (options?.client ?? client).get<
+        GetHealthDetailsResponses,
+        unknown,
+        ThrowOnError
+    >({ url: '/health/details', ...options })
 
 export const getV1ListErrorCodes = <ThrowOnError extends boolean = false>(
     options?: Options<GetV1ListErrorCodesData, ThrowOnError>,
@@ -806,54 +833,6 @@ export const putInvitesByIdChangeId = <ThrowOnError extends boolean = false>(
         },
     })
 
-export const deleteMembershipsByIdZone = <ThrowOnError extends boolean = false>(
-    options: Options<DeleteMembershipsByIdZoneData, ThrowOnError>,
-): RequestResult<DeleteMembershipsByIdZoneResponses, unknown, ThrowOnError> =>
-    (options.client ?? client).delete<
-        DeleteMembershipsByIdZoneResponses,
-        unknown,
-        ThrowOnError
-    >({
-        url: '/memberships/{id}/zone',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
-    })
-
-export const postMembershipsByIdZone = <ThrowOnError extends boolean = false>(
-    options: Options<PostMembershipsByIdZoneData, ThrowOnError>,
-): RequestResult<PostMembershipsByIdZoneResponses, unknown, ThrowOnError> =>
-    (options.client ?? client).post<
-        PostMembershipsByIdZoneResponses,
-        unknown,
-        ThrowOnError
-    >({
-        responseTransformer: postMembershipsByIdZoneResponseTransformer,
-        url: '/memberships/{id}/zone',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
-    })
-
-export const getMembershipsZoneByZoneId = <
-    ThrowOnError extends boolean = false,
->(
-    options: Options<GetMembershipsZoneByZoneIdData, ThrowOnError>,
-): RequestResult<GetMembershipsZoneByZoneIdResponses, unknown, ThrowOnError> =>
-    (options.client ?? client).get<
-        GetMembershipsZoneByZoneIdResponses,
-        unknown,
-        ThrowOnError
-    >({
-        responseTransformer: getMembershipsZoneByZoneIdResponseTransformer,
-        url: '/memberships/zone/{zoneId}',
-        ...options,
-    })
-
 export const deleteMembershipsByIdBranch = <
     ThrowOnError extends boolean = false,
 >(
@@ -900,10 +879,6 @@ export const getMembershipsBranchById = <ThrowOnError extends boolean = false>(
         responseTransformer: getMembershipsBranchByIdResponseTransformer,
         url: '/memberships/branch/{id}',
         ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
     })
 
 export const getMembershipsMy = <ThrowOnError extends boolean = false>(
@@ -933,6 +908,27 @@ export const getMembershipsByIdPermissions = <
         unknown,
         ThrowOnError
     >({ url: '/memberships/{id}/permissions', ...options })
+
+export const putMembershipsByIdRole = <ThrowOnError extends boolean = false>(
+    options: Options<PutMembershipsByIdRoleData, ThrowOnError>,
+): RequestResult<
+    PutMembershipsByIdRoleResponses,
+    PutMembershipsByIdRoleErrors,
+    ThrowOnError
+> =>
+    (options.client ?? client).put<
+        PutMembershipsByIdRoleResponses,
+        PutMembershipsByIdRoleErrors,
+        ThrowOnError
+    >({
+        responseTransformer: putMembershipsByIdRoleResponseTransformer,
+        url: '/memberships/{id}/role',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
 
 export const deleteMemberships = <ThrowOnError extends boolean = false>(
     options?: Options<DeleteMembershipsData, ThrowOnError>,
@@ -1022,6 +1018,54 @@ export const putMembershipsByIdChangeId = <
             'Content-Type': 'application/json',
             ...options.headers,
         },
+    })
+
+export const deleteMembershipsByIdZone = <ThrowOnError extends boolean = false>(
+    options: Options<DeleteMembershipsByIdZoneData, ThrowOnError>,
+): RequestResult<DeleteMembershipsByIdZoneResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).delete<
+        DeleteMembershipsByIdZoneResponses,
+        unknown,
+        ThrowOnError
+    >({
+        url: '/memberships/{id}/zone',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const postMembershipsByIdZone = <ThrowOnError extends boolean = false>(
+    options: Options<PostMembershipsByIdZoneData, ThrowOnError>,
+): RequestResult<PostMembershipsByIdZoneResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostMembershipsByIdZoneResponses,
+        unknown,
+        ThrowOnError
+    >({
+        responseTransformer: postMembershipsByIdZoneResponseTransformer,
+        url: '/memberships/{id}/zone',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const getMembershipsZoneByZoneId = <
+    ThrowOnError extends boolean = false,
+>(
+    options: Options<GetMembershipsZoneByZoneIdData, ThrowOnError>,
+): RequestResult<GetMembershipsZoneByZoneIdResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).get<
+        GetMembershipsZoneByZoneIdResponses,
+        unknown,
+        ThrowOnError
+    >({
+        responseTransformer: getMembershipsZoneByZoneIdResponseTransformer,
+        url: '/memberships/zone/{zoneId}',
+        ...options,
     })
 
 export const getOrganizationsByUserByUserId = <
@@ -1351,6 +1395,46 @@ export const putProjectsByProjectIdChangeId = <
         },
     })
 
+export const getProjectsByProjectIdExport = <
+    ThrowOnError extends boolean = false,
+>(
+    options: Options<GetProjectsByProjectIdExportData, ThrowOnError>,
+): RequestResult<
+    GetProjectsByProjectIdExportResponses,
+    GetProjectsByProjectIdExportErrors,
+    ThrowOnError
+> =>
+    (options.client ?? client).get<
+        GetProjectsByProjectIdExportResponses,
+        GetProjectsByProjectIdExportErrors,
+        ThrowOnError
+    >({
+        responseTransformer: getProjectsByProjectIdExportResponseTransformer,
+        url: '/projects/{projectId}/export',
+        ...options,
+    })
+
+export const postProjectsImport = <ThrowOnError extends boolean = false>(
+    options?: Options<PostProjectsImportData, ThrowOnError>,
+): RequestResult<
+    PostProjectsImportResponses,
+    PostProjectsImportErrors,
+    ThrowOnError
+> =>
+    (options?.client ?? client).post<
+        PostProjectsImportResponses,
+        PostProjectsImportErrors,
+        ThrowOnError
+    >({
+        responseTransformer: postProjectsImportResponseTransformer,
+        url: '/projects/import',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options?.headers,
+        },
+    })
+
 export const deleteRolesByIdPermissions = <
     ThrowOnError extends boolean = false,
 >(
@@ -1558,6 +1642,7 @@ export const postUsersByIdIdentifierAdd = <
         unknown,
         ThrowOnError
     >({
+        responseTransformer: postUsersByIdIdentifierAddResponseTransformer,
         url: '/users/{id}/identifier/add',
         ...options,
         headers: {
@@ -1566,27 +1651,23 @@ export const postUsersByIdIdentifierAdd = <
         },
     })
 
-export const postUsersByIdIdentifierDelete = <
+export const deleteUsersByUserIdIdentifierByIdentifierId = <
     ThrowOnError extends boolean = false,
 >(
-    options: Options<PostUsersByIdIdentifierDeleteData, ThrowOnError>,
+    options: Options<
+        DeleteUsersByUserIdIdentifierByIdentifierIdData,
+        ThrowOnError
+    >,
 ): RequestResult<
-    PostUsersByIdIdentifierDeleteResponses,
+    DeleteUsersByUserIdIdentifierByIdentifierIdResponses,
     unknown,
     ThrowOnError
 > =>
-    (options.client ?? client).post<
-        PostUsersByIdIdentifierDeleteResponses,
+    (options.client ?? client).delete<
+        DeleteUsersByUserIdIdentifierByIdentifierIdResponses,
         unknown,
         ThrowOnError
-    >({
-        url: '/users/{id}/identifier/delete',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
-    })
+    >({ url: '/users/{userId}/identifier/{identifierId}', ...options })
 
 export const getUsersByIdIdentifiers = <ThrowOnError extends boolean = false>(
     options: Options<GetUsersByIdIdentifiersData, ThrowOnError>,
@@ -1739,6 +1820,88 @@ export const postUsersByIdPasswordChange = <
         },
     })
 
+export const postLogin2Fa = <ThrowOnError extends boolean = false>(
+    options: Options<PostLogin2FaData, ThrowOnError>,
+): RequestResult<PostLogin2FaResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostLogin2FaResponses,
+        unknown,
+        ThrowOnError
+    >({
+        url: '/login/2fa',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const postLoginOtp = <ThrowOnError extends boolean = false>(
+    options: Options<PostLoginOtpData, ThrowOnError>,
+): RequestResult<PostLoginOtpResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostLoginOtpResponses,
+        unknown,
+        ThrowOnError
+    >({
+        url: '/login/otp',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const postLoginOtpConfirm = <ThrowOnError extends boolean = false>(
+    options: Options<PostLoginOtpConfirmData, ThrowOnError>,
+): RequestResult<PostLoginOtpConfirmResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostLoginOtpConfirmResponses,
+        unknown,
+        ThrowOnError
+    >({
+        responseTransformer: postLoginOtpConfirmResponseTransformer,
+        url: '/login/otp/confirm',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const postLoginMagiclink = <ThrowOnError extends boolean = false>(
+    options: Options<PostLoginMagiclinkData, ThrowOnError>,
+): RequestResult<PostLoginMagiclinkResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostLoginMagiclinkResponses,
+        unknown,
+        ThrowOnError
+    >({
+        url: '/login/magiclink',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const postLoginMagiclinkConfirm = <ThrowOnError extends boolean = false>(
+    options: Options<PostLoginMagiclinkConfirmData, ThrowOnError>,
+): RequestResult<PostLoginMagiclinkConfirmResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostLoginMagiclinkConfirmResponses,
+        unknown,
+        ThrowOnError
+    >({
+        responseTransformer: postLoginMagiclinkConfirmResponseTransformer,
+        url: '/login/magiclink/confirm',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
 export const postUsersLogin = <ThrowOnError extends boolean = false>(
     options: Options<PostUsersLoginData, ThrowOnError>,
 ): RequestResult<PostUsersLoginResponses, unknown, ThrowOnError> =>
@@ -1749,6 +1912,23 @@ export const postUsersLogin = <ThrowOnError extends boolean = false>(
     >({
         responseTransformer: postUsersLoginResponseTransformer,
         url: '/users/login',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    })
+
+export const postUsersPassword = <ThrowOnError extends boolean = false>(
+    options: Options<PostUsersPasswordData, ThrowOnError>,
+): RequestResult<PostUsersPasswordResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        PostUsersPasswordResponses,
+        unknown,
+        ThrowOnError
+    >({
+        responseTransformer: postUsersPasswordResponseTransformer,
+        url: '/users/password',
         ...options,
         headers: {
             'Content-Type': 'application/json',
@@ -2128,88 +2308,6 @@ export const putOrganizationsByOrganizationIdZonesByIdChangeId = <
         ThrowOnError
     >({
         url: '/organizations/{organizationId}/zones/{id}/change-id',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
-    })
-
-export const postLogin2Fa = <ThrowOnError extends boolean = false>(
-    options: Options<PostLogin2FaData, ThrowOnError>,
-): RequestResult<PostLogin2FaResponses, unknown, ThrowOnError> =>
-    (options.client ?? client).post<
-        PostLogin2FaResponses,
-        unknown,
-        ThrowOnError
-    >({
-        url: '/login/2fa',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
-    })
-
-export const postLoginMagiclink = <ThrowOnError extends boolean = false>(
-    options: Options<PostLoginMagiclinkData, ThrowOnError>,
-): RequestResult<PostLoginMagiclinkResponses, unknown, ThrowOnError> =>
-    (options.client ?? client).post<
-        PostLoginMagiclinkResponses,
-        unknown,
-        ThrowOnError
-    >({
-        url: '/login/magiclink',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
-    })
-
-export const postLoginMagiclinkConfirm = <ThrowOnError extends boolean = false>(
-    options: Options<PostLoginMagiclinkConfirmData, ThrowOnError>,
-): RequestResult<PostLoginMagiclinkConfirmResponses, unknown, ThrowOnError> =>
-    (options.client ?? client).post<
-        PostLoginMagiclinkConfirmResponses,
-        unknown,
-        ThrowOnError
-    >({
-        responseTransformer: postLoginMagiclinkConfirmResponseTransformer,
-        url: '/login/magiclink/confirm',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
-    })
-
-export const postLoginOtp = <ThrowOnError extends boolean = false>(
-    options: Options<PostLoginOtpData, ThrowOnError>,
-): RequestResult<PostLoginOtpResponses, unknown, ThrowOnError> =>
-    (options.client ?? client).post<
-        PostLoginOtpResponses,
-        unknown,
-        ThrowOnError
-    >({
-        url: '/login/otp',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
-    })
-
-export const postLoginOtpConfirm = <ThrowOnError extends boolean = false>(
-    options: Options<PostLoginOtpConfirmData, ThrowOnError>,
-): RequestResult<PostLoginOtpConfirmResponses, unknown, ThrowOnError> =>
-    (options.client ?? client).post<
-        PostLoginOtpConfirmResponses,
-        unknown,
-        ThrowOnError
-    >({
-        responseTransformer: postLoginOtpConfirmResponseTransformer,
-        url: '/login/otp/confirm',
         ...options,
         headers: {
             'Content-Type': 'application/json',

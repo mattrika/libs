@@ -7,6 +7,7 @@ import {
     ZodObject,
     ZodOptional,
     ZodString,
+    ZodUnion,
 } from 'zod'
 
 export type ZodSchema = ZodObject<any> | ZodArray<ZodObject<any>>
@@ -20,7 +21,7 @@ export const zResponsePagination = z.object({
 
 export type ResponsePagination = z.infer<typeof zResponsePagination>
 
-export function ApiResponse<T extends ZodSchema>(
+export function ApiResponse<T extends ZodSchema | ZodUnion>(
     dataSchema: T,
     description: string,
 ): {
