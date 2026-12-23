@@ -418,6 +418,65 @@ const testEnv = validateEnv(
 // testEnv.PORT === 8080
 ```
 
+#### Using `validateEnv` at server startup
+
+Call `validateEnv` **before** creating or starting the HTTP server, at module
+load time (or at the top of your `main()` function):
+
+```typescript
+import { serve } from '@hono/node-server'
+import { validateEnv } from '@mattrika/server-utils'
+import { Hono } from 'hono'
+
+const env = validateEnv({
+    PORT: {
+        type: 'number',
+        default: 3000,
+        rule: (v) => Number.isInteger(v) && v > 0 && v < 65536,
+    },
+    NODE_ENV: { default: 'development' },
+    DATABASE_URL: {
+        type: 'url',
+        rule: (v) => v.protocol === 'postgres:',
+    },
+})
+
+const app = new Hono()
+// Register routes using `env` here...
+
+serve({ fetch: app.fetch, port: env.PORT })
+```
+
+If validation fails, `validateEnv` throws before `serve()` is called. Because
+the error is uncaught at startup, Node.js aborts the process with a non-zero
+exit code and prints the error and stack trace, so the server never starts
+with an invalid configuration.
+
+If you want a concise log message or need to run cleanup, catch the error
+explicitly and exit:
+
+```typescript
+function loadEnv() {
+    try {
+        return validateEnv({
+            PORT: { type: 'number', default: 3000 },
+            DATABASE_URL: { type: 'url' },
+        })
+    } catch (error) {
+        console.error(
+            'Invalid environment configuration:',
+            error instanceof Error ? error.message : error,
+        )
+        process.exit(1)
+    }
+}
+
+const env = loadEnv()
+```
+
+Avoid calling `validateEnv` lazily inside request handlers; validate
+configuration once during startup so deployment fails fast.
+
 #### `buildPaginationResponse(page, size, total)`
 
 Builds a normalized pagination envelope from raw query values.
