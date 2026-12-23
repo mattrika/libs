@@ -180,6 +180,7 @@ function parseEnvValue(key: string, raw: string, type: EnvVarType): unknown {
  * returning `false` or throwing.
  *
  * @param config Map of environment variable names to their validation options.
+ * @param envSource Source of raw values. Defaults to `process.env`.
  * @returns A typed object containing the parsed values.
  * @throws {Error} When a required variable is missing, a value cannot be
  * parsed, a provided default does not match its type, or a custom `rule`
@@ -197,11 +198,14 @@ function parseEnvValue(key: string, raw: string, type: EnvVarType): unknown {
  * // env: { PORT: number; DEBUG: boolean; NODE_ENV: string; API_URL: URL; FEATURES: JsonValue }
  * ```
  */
-export function validateEnv<T extends EnvConfig>(config: T): InferEnv<T> {
+export function validateEnv<T extends EnvConfig>(
+    config: T,
+    envSource: Record<string, string | undefined> = process.env,
+): InferEnv<T> {
     const result: Record<string, unknown> = {}
 
     for (const [key, options] of Object.entries(config)) {
-        const raw = process.env[key]
+        const raw = envSource[key]
         let value: unknown
 
         if (raw === undefined) {

@@ -375,11 +375,12 @@ error via `throwHttpError`.
 
 **Returns:** `void`
 
-#### `validateEnv(config)`
+#### `validateEnv(config, envSource?)`
 
-Validates and parses `process.env` values into a typed object. Each key in
+Validates and parses environment values into a typed object. Each key in
 `config` is the environment variable name; its value describes how to parse
-and validate it.
+and validate it. `envSource` defaults to `process.env` and can be overridden
+with any `Record<string, string | undefined>`.
 
 | Option    | Type                                                   | Description                                                                              |
 | --------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
@@ -407,6 +408,13 @@ const env = validateEnv({
 
 // env.PORT: number, env.DEBUG: boolean, env.NODE_ENV: string,
 // env.DATABASE_URL: URL, env.FEATURES: JsonValue
+
+// Validate against a custom source instead of process.env
+const testEnv = validateEnv(
+    { PORT: { type: 'number', default: 3000 } },
+    { PORT: '8080' },
+)
+// testEnv.PORT === 8080
 ```
 
 #### `buildPaginationResponse(page, size, total)`
