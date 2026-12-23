@@ -1,20 +1,10 @@
 import { isJSONValue } from 'es-toolkit'
+import type { JSONValue } from 'es-toolkit/types'
 
 /**
  * Supported parsing types for environment variables.
  */
 export type EnvVarType = 'string' | 'number' | 'boolean' | 'url' | 'json'
-
-/**
- * A value that can be produced by parsing JSON.
- */
-export type JsonValue =
-    | string
-    | number
-    | boolean
-    | null
-    | JsonValue[]
-    | { [key: string]: JsonValue }
 
 /**
  * Validation options for a single environment variable.
@@ -49,8 +39,32 @@ export type EnvVarConfig =
           default?: boolean | string
           rule?: (value: boolean) => boolean | void
       }
+    | {
+          /**
+           * Parse the value as a URL and return a `URL` instance.
+           * A string default is parsed and validated as a URL.
+           */
+          type: 'url'
+          default?: URL | string
+          rule?: (value: URL) => boolean | void
+      }
+    | {
+          /**
+           * Parse the value as JSON.
+           * A string default is parsed as JSON; other defaults must be
+           * JSON-serializable.
+           */
+          type: 'json'
+          default?: JSONValue
+          rule?: (value: JSONValue) => boolean | void
+      }
 
 export type EnvConfig = Record<string, EnvVarConfig>
+
+/**
+ * Source of raw environment values. `process.env` is assignable to this type.
+ */
+export type EnvSource = Record<string, string | number | boolean | undefined>
 
 /**
  * Maps an environment config to the parsed value type for each key.
@@ -63,14 +77,34 @@ export type InferEnv<T extends EnvConfig> = {
           : T[K] extends { type: 'url' }
             ? URL
             : T[K] extends { type: 'json' }
-              ? JsonValue
+              ? JSONValue
               : string
+}
+
+/**
+ * Result of validating an environment config.
+ */
+export interface ValidateEnvResult<T> {
+    /** `true` only when every environment variable is valid. */
+    success: boolean
+    /** Messages for all missing or invalid environment variables. */
+    errors: string[]
+    /** Messages for defaults used and values that were coerced. */
+    warnings: string[]
+    /** Parsed values. Only rely on this when `success` is `true`. */
+    env: T
+}
+
+function invalidTypeError(key: string, expected: string): Error {
+    return new Error(
+        `Invalid environment variable ${key}: expected ${expected}`,
+    )
 }
 
 function parseDefault(key: string, value: unknown, type: EnvVarType): unknown {
     if (type === 'string') {
         if (typeof value === 'string') return value
-        throw new Error(`Environment variable ${key} must be a string`)
+        throw invalidTypeError(key, 'type string')
     }
 
     if (type === 'number') {
@@ -78,7 +112,7 @@ function parseDefault(key: string, value: unknown, type: EnvVarType): unknown {
             return parseEnvValue(key, value, 'number')
         }
         if (typeof value === 'number' && Number.isFinite(value)) return value
-        throw new Error(`Environment variable ${key} must be a valid number`)
+        throw invalidTypeError(key, 'type number')
     }
 
     if (type === 'boolean') {
@@ -86,21 +120,19 @@ function parseDefault(key: string, value: unknown, type: EnvVarType): unknown {
             return parseEnvValue(key, value, 'boolean')
         }
         if (typeof value === 'boolean') return value
-        throw new Error(
-            `Environment variable ${key} must be a boolean (true/false)`,
-        )
+        throw invalidTypeError(key, 'type boolean (true/false or 1/0)')
     }
 
     if (type === 'url') {
         if (value instanceof URL) return value
         if (typeof value === 'string') return parseEnvValue(key, value, 'url')
-        throw new Error(`Environment variable ${key} must be a valid URL`)
+        throw invalidTypeError(key, 'type url (a valid URL)')
     }
 
     if (type === 'json') {
         if (typeof value === 'string') return parseEnvValue(key, value, 'json')
-        if (isJSONValue(value)) return value as JsonValue
-        throw new Error(`Environment variable ${key} must be valid JSON`)
+        if (isJSONValue(value)) return value as JSONValue
+        throw invalidTypeError(key, 'type json (valid JSON)')
     }
 
     return value
@@ -110,9 +142,7 @@ function parseEnvValue(key: string, raw: string, type: EnvVarType): unknown {
     if (type === 'number') {
         const value = Number(raw)
         if (raw.trim() === '' || !Number.isFinite(value)) {
-            throw new Error(
-                `Environment variable ${key} must be a valid number`,
-            )
+            throw invalidTypeError(key, 'type number')
         }
         return value
     }
@@ -121,24 +151,22 @@ function parseEnvValue(key: string, raw: string, type: EnvVarType): unknown {
         const value = raw.trim().toLowerCase()
         if (value === 'true' || value === '1') return true
         if (value === 'false' || value === '0') return false
-        throw new Error(
-            `Environment variable ${key} must be a boolean (true/false)`,
-        )
+        throw invalidTypeError(key, 'type boolean (true/false or 1/0)')
     }
 
     if (type === 'url') {
         try {
             return new URL(raw)
         } catch {
-            throw new Error(`Environment variable ${key} must be a valid URL`)
+            throw invalidTypeError(key, 'type url (a valid URL)')
         }
     }
 
     if (type === 'json') {
         try {
-            return JSON.parse(raw) as JsonValue
+            return JSON.parse(raw) as JSONValue
         } catch {
-            throw new Error(`Environment variable ${key} must be valid JSON`)
+            throw invalidTypeError(key, 'type json (valid JSON)')
         }
     }
 
@@ -156,51 +184,101 @@ function parseEnvValue(key: string, raw: string, type: EnvVarType): unknown {
  *
  * @param config Map of environment variable names to their validation options.
  * @param envSource Source of raw values. Defaults to `process.env`.
- * @returns A typed object containing the parsed values.
- * @throws {Error} When a required variable is missing, a value cannot be
- * parsed, a provided default does not match its type, or a custom `rule`
- * rejects the value.
+ * @returns An object with `success`, all validation `errors` messages,
+ * `warnings` for defaults used or coerced values, and the parsed `env` values.
+ * `success` is `true` only when every variable passes.
  *
  * @example
  * ```ts
- * const env = validateEnv({
+ * const { success, errors, warnings, env } = validateEnv({
  *     PORT: { type: 'number', default: 3000, rule: (v) => v > 0 },
  *     DEBUG: { type: 'boolean', default: false },
  *     NODE_ENV: { default: 'development' },
  *     API_URL: { type: 'url' },
  *     FEATURES: { type: 'json', default: { beta: false } },
  * })
- * // env: { PORT: number; DEBUG: boolean; NODE_ENV: string; API_URL: URL; FEATURES: JsonValue }
+ * // env: { PORT: number; DEBUG: boolean; NODE_ENV: string; API_URL: URL; FEATURES: JSONValue }
  * ```
  */
 export function validateEnv<T extends EnvConfig>(
     config: T,
-    envSource: Record<string, string | undefined> = process.env,
-): InferEnv<T> {
+    envSource: EnvSource = process.env,
+): ValidateEnvResult<InferEnv<T>> {
     const result: Record<string, unknown> = {}
+    const errors: string[] = []
+    const warnings: string[] = []
 
     for (const [key, options] of Object.entries(config)) {
         const raw = envSource[key]
-        let value: unknown
+        const type = options.type ?? 'string'
 
-        if (raw === undefined) {
-            if (options.default === undefined) {
-                throw new Error(`Missing required environment variable: ${key}`)
+        try {
+            let value: unknown
+            let usedDefault = false
+            let coerced = false
+
+            if (raw === undefined) {
+                if (options.default === undefined) {
+                    errors.push(`Missing required environment variable: ${key}`)
+                    continue
+                }
+                usedDefault = true
+                coerced =
+                    (type === 'number' || type === 'boolean') &&
+                    typeof options.default === 'string'
+                value = parseDefault(key, options.default, type)
+            } else {
+                coerced =
+                    type === 'number'
+                        ? typeof raw !== 'number'
+                        : type === 'boolean'
+                          ? typeof raw !== 'boolean'
+                          : typeof raw !== 'string'
+                value = parseEnvValue(key, String(raw), type)
             }
-            value = parseDefault(key, options.default, options.type ?? 'string')
-        } else {
-            value = parseEnvValue(key, raw, options.type ?? 'string')
-        }
 
-        const rule = options.rule as
-            | ((value: unknown) => boolean | void)
-            | undefined
-        if (rule?.(value) === false) {
-            throw new Error(`Invalid value for environment variable: ${key}`)
-        }
+            const rule = options.rule as
+                | ((value: unknown) => boolean | void)
+                | undefined
+            if (rule) {
+                try {
+                    if (rule(value) === false) {
+                        errors.push(
+                            `Invalid value for environment variable: ${key}`,
+                        )
+                        continue
+                    }
+                } catch (error) {
+                    const message =
+                        error instanceof Error ? error.message : String(error)
+                    errors.push(
+                        `Invalid value for environment variable: ${key}: ${message}`,
+                    )
+                    continue
+                }
+            }
 
-        result[key] = value
+            if (usedDefault) {
+                warnings.push(
+                    `Environment variable ${key} is not set; using default value`,
+                )
+            }
+            if (coerced) {
+                warnings.push(
+                    `Environment variable ${key} was coerced to ${type}`,
+                )
+            }
+
+            result[key] = value
+        } catch (error) {
+            errors.push(error instanceof Error ? error.message : String(error))
+        }
     }
 
-    return result as InferEnv<T>
+    return {
+        success: errors.length === 0,
+        errors,
+        warnings,
+        env: result as InferEnv<T>,
+    }
 }

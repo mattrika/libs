@@ -380,7 +380,8 @@ error via `throwHttpError`.
 Validates and parses environment values into a typed object. Each key in
 `config` is the environment variable name; its value describes how to parse
 and validate it. `envSource` defaults to `process.env` and can be overridden
-with any `Record<string, string | undefined>`.
+with any `Record<string, string | number | boolean | undefined>`; non-string
+values are converted to strings before parsing.
 
 | Option    | Type                                                   | Description                                                                              |
 | --------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
@@ -388,17 +389,25 @@ with any `Record<string, string | undefined>`.
 | `default` | Matches `type`                                         | Used when missing from `process.env`. Validated against `type`; invalid values throw.    |
 | `rule`    | `(value) => boolean \| void`                           | Custom validation. Returning `false` or throwing fails validation.                       |
 
-Throws an `Error` when a required variable is missing, a value cannot be
-parsed, a rule rejects it, or a provided default does not match its type.
+Returns an object `{ success, errors, warnings, env }`:
+
+| Field      | Type          | Description                                                               |
+| ---------- | ------------- | ------------------------------------------------------------------------- |
+| `success`  | `boolean`     | `true` only when every environment variable passes validation.            |
+| `errors`   | `string[]`    | Messages for all missing or invalid variables, collected in one pass.     |
+| `warnings` | `string[]`    | Messages for variables using default values and values that were coerced. |
+| `env`      | `InferEnv<T>` | Parsed values. Only rely on this when `success` is `true`.                |
+
 Defaults are validated for every type; string defaults for `number`,
 `boolean`, `url`, and `json` are parsed the same way as env values, and
-non-string JSON defaults must be JSON-serializable. On success, returns an object whose keys have
-inferred types matching `type`.
+non-string JSON defaults must be JSON-serializable. Rules that throw are
+caught and their messages are added to `errors`. Variables that fall back to
+a default or whose values are coerced are listed in `warnings`.
 
 ```typescript
 import { validateEnv } from '@mattrika/server-utils'
 
-const env = validateEnv({
+const { success, errors, warnings, env } = validateEnv({
     PORT: { type: 'number', default: 3000, rule: (v) => v > 0 },
     DEBUG: { type: 'boolean', default: false },
     NODE_ENV: { default: 'development' },
@@ -406,16 +415,70 @@ const env = validateEnv({
     FEATURES: { type: 'json', default: { beta: false } },
 })
 
-// env.PORT: number, env.DEBUG: boolean, env.NODE_ENV: string,
-// env.DATABASE_URL: URL, env.FEATURES: JsonValue
+if (!success) {
+    console.error(errors)
+} else {
+    if (warnings.length > 0) console.warn(warnings)
+    // env.PORT: number, env.DEBUG: boolean, env.NODE_ENV: string,
+    // env.DATABASE_URL: URL, env.FEATURES: JSONValue
+}
 
 // Validate against a custom source instead of process.env
 const testEnv = validateEnv(
     { PORT: { type: 'number', default: 3000 } },
     { PORT: '8080' },
 )
-// testEnv.PORT === 8080
+// testEnv.success === true, testEnv.env.PORT === 8080
 ```
+
+#### Using `validateEnv` at server startup
+
+Call `validateEnv` **before** creating or starting the HTTP server and exit
+when validation fails:
+
+```typescript
+import { serve } from '@hono/node-server'
+import { validateEnv } from '@mattrika/server-utils'
+import { Hono } from 'hono'
+
+const { success, errors, warnings, env } = validateEnv({
+    PORT: {
+        type: 'number',
+        default: 3000,
+        rule: (v) => Number.isInteger(v) && v > 0 && v < 65536,
+    },
+    NODE_ENV: { default: 'development' },
+    DATABASE_URL: {
+        type: 'url',
+        rule: (v) => v.protocol === 'postgres:',
+    },
+})
+
+if (!success) {
+    console.error('Invalid environment configuration:')
+    for (const message of errors) {
+        console.error(`- ${message}`)
+    }
+    process.exit(1)
+}
+
+if (warnings.length > 0) {
+    console.warn(warnings.join('\n'))
+}
+
+const app = new Hono()
+// Register routes using `env` here...
+
+serve({ fetch: app.fetch, port: env.PORT })
+```
+
+`validateEnv` does not throw on validation errors; it returns them in `errors`.
+Check `success` explicitly and call `process.exit(1)` so the server never
+starts with an invalid configuration and the non-zero exit code signals
+failure to process managers (Docker, systemd, Kubernetes, etc.).
+
+Avoid calling `validateEnv` lazily inside request handlers; validate
+configuration once during startup so deployment fails fast.
 
 #### `buildPaginationResponse(page, size, total)`
 
