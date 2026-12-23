@@ -381,14 +381,17 @@ Validates and parses `process.env` values into a typed object. Each key in
 `config` is the environment variable name; its value describes how to parse
 and validate it.
 
-| Option    | Type                                | Description                                                        |
-| --------- | ----------------------------------- | ------------------------------------------------------------------ |
-| `type`    | `'string' \| 'number' \| 'boolean'` | Parsing type. Defaults to `'string'`.                              |
-| `default` | Matches `type`                      | Used when the variable is missing from `process.env`.              |
-| `rule`    | `(value) => boolean \| void`        | Custom validation. Returning `false` or throwing fails validation. |
+| Option    | Type                                                   | Description                                                                              |
+| --------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `type`    | `'string' \| 'number' \| 'boolean' \| 'url' \| 'json'` | Parsing type. Defaults to `'string'`. `url` returns a `URL`; `json` returns parsed JSON. |
+| `default` | Matches `type`                                         | Used when missing from `process.env`. Validated against `type`; invalid values throw.    |
+| `rule`    | `(value) => boolean \| void`                           | Custom validation. Returning `false` or throwing fails validation.                       |
 
 Throws an `Error` when a required variable is missing, a value cannot be
-parsed, or a rule rejects it. On success, returns an object whose keys have
+parsed, a rule rejects it, or a provided default does not match its type.
+Defaults are validated for every type; string defaults for `number`,
+`boolean`, `url`, and `json` are parsed the same way as env values, and
+non-string JSON defaults must be JSON-serializable. On success, returns an object whose keys have
 inferred types matching `type`.
 
 ```typescript
@@ -398,10 +401,12 @@ const env = validateEnv({
     PORT: { type: 'number', default: 3000, rule: (v) => v > 0 },
     DEBUG: { type: 'boolean', default: false },
     NODE_ENV: { default: 'development' },
-    DATABASE_URL: { rule: (v) => v.startsWith('postgres://') },
+    DATABASE_URL: { type: 'url', default: 'http://localhost:5432' },
+    FEATURES: { type: 'json', default: { beta: false } },
 })
 
-// env.PORT: number, env.DEBUG: boolean, env.NODE_ENV: string
+// env.PORT: number, env.DEBUG: boolean, env.NODE_ENV: string,
+// env.DATABASE_URL: URL, env.FEATURES: JsonValue
 ```
 
 #### `buildPaginationResponse(page, size, total)`
