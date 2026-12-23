@@ -407,7 +407,7 @@ const env = validateEnv({
 })
 
 // env.PORT: number, env.DEBUG: boolean, env.NODE_ENV: string,
-// env.DATABASE_URL: URL, env.FEATURES: JsonValue
+// env.DATABASE_URL: URL, env.FEATURES: JSONValue
 
 // Validate against a custom source instead of process.env
 const testEnv = validateEnv(

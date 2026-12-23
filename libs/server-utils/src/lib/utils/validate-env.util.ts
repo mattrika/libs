@@ -1,20 +1,10 @@
 import { isJSONValue } from 'es-toolkit'
+import type { JSONValue } from 'es-toolkit/types'
 
 /**
  * Supported parsing types for environment variables.
  */
 export type EnvVarType = 'string' | 'number' | 'boolean' | 'url' | 'json'
-
-/**
- * A value that can be produced by parsing JSON.
- */
-export type JsonValue =
-    | string
-    | number
-    | boolean
-    | null
-    | JsonValue[]
-    | { [key: string]: JsonValue }
 
 /**
  * Validation options for a single environment variable.
@@ -63,7 +53,7 @@ export type InferEnv<T extends EnvConfig> = {
           : T[K] extends { type: 'url' }
             ? URL
             : T[K] extends { type: 'json' }
-              ? JsonValue
+              ? JSONValue
               : string
 }
 
@@ -99,7 +89,7 @@ function parseDefault(key: string, value: unknown, type: EnvVarType): unknown {
 
     if (type === 'json') {
         if (typeof value === 'string') return parseEnvValue(key, value, 'json')
-        if (isJSONValue(value)) return value as JsonValue
+        if (isJSONValue(value)) return value as JSONValue
         throw new Error(`Environment variable ${key} must be valid JSON`)
     }
 
@@ -136,7 +126,7 @@ function parseEnvValue(key: string, raw: string, type: EnvVarType): unknown {
 
     if (type === 'json') {
         try {
-            return JSON.parse(raw) as JsonValue
+            return JSON.parse(raw) as JSONValue
         } catch {
             throw new Error(`Environment variable ${key} must be valid JSON`)
         }
@@ -170,7 +160,7 @@ function parseEnvValue(key: string, raw: string, type: EnvVarType): unknown {
  *     API_URL: { type: 'url' },
  *     FEATURES: { type: 'json', default: { beta: false } },
  * })
- * // env: { PORT: number; DEBUG: boolean; NODE_ENV: string; API_URL: URL; FEATURES: JsonValue }
+ * // env: { PORT: number; DEBUG: boolean; NODE_ENV: string; API_URL: URL; FEATURES: JSONValue }
  * ```
  */
 export function validateEnv<T extends EnvConfig>(
