@@ -39,6 +39,25 @@ export type EnvVarConfig =
           default?: boolean | string
           rule?: (value: boolean) => boolean | void
       }
+    | {
+          /**
+           * Parse the value as a URL and return a `URL` instance.
+           * A string default is parsed and validated as a URL.
+           */
+          type: 'url'
+          default?: URL | string
+          rule?: (value: URL) => boolean | void
+      }
+    | {
+          /**
+           * Parse the value as JSON.
+           * A string default is parsed as JSON; other defaults must be
+           * JSON-serializable.
+           */
+          type: 'json'
+          default?: JSONValue
+          rule?: (value: JSONValue) => boolean | void
+      }
 
 export type EnvConfig = Record<string, EnvVarConfig>
 
@@ -60,6 +79,18 @@ export type InferEnv<T extends EnvConfig> = {
             : T[K] extends { type: 'json' }
               ? JSONValue
               : string
+}
+
+/**
+ * Result of validating an environment config.
+ */
+export interface ValidateEnvResult<T> {
+    /** `true` only when every environment variable is valid. */
+    success: boolean
+    /** Messages for all missing or invalid environment variables. */
+    error: string[]
+    /** Parsed values. Only rely on this when `success` is `true`. */
+    env: T
 }
 
 function parseDefault(key: string, value: unknown, type: EnvVarType): unknown {
@@ -151,14 +182,12 @@ function parseEnvValue(key: string, raw: string, type: EnvVarType): unknown {
  *
  * @param config Map of environment variable names to their validation options.
  * @param envSource Source of raw values. Defaults to `process.env`.
- * @returns A typed object containing the parsed values.
- * @throws {Error} When a required variable is missing, a value cannot be
- * parsed, a provided default does not match its type, or a custom `rule`
- * rejects the value.
+ * @returns An object with `success`, all validation `error` messages, and the
+ * parsed `env` values. `success` is `true` only when every variable passes.
  *
  * @example
  * ```ts
- * const env = validateEnv({
+ * const { success, error, env } = validateEnv({
  *     PORT: { type: 'number', default: 3000, rule: (v) => v > 0 },
  *     DEBUG: { type: 'boolean', default: false },
  *     NODE_ENV: { default: 'development' },
@@ -171,31 +200,64 @@ function parseEnvValue(key: string, raw: string, type: EnvVarType): unknown {
 export function validateEnv<T extends EnvConfig>(
     config: T,
     envSource: EnvSource = process.env,
-): InferEnv<T> {
+): ValidateEnvResult<InferEnv<T>> {
     const result: Record<string, unknown> = {}
+    const errors: string[] = []
 
     for (const [key, options] of Object.entries(config)) {
         const raw = envSource[key]
-        let value: unknown
 
-        if (raw === undefined) {
-            if (options.default === undefined) {
-                throw new Error(`Missing required environment variable: ${key}`)
+        try {
+            let value: unknown
+
+            if (raw === undefined) {
+                if (options.default === undefined) {
+                    errors.push(`Missing required environment variable: ${key}`)
+                    continue
+                }
+                value = parseDefault(
+                    key,
+                    options.default,
+                    options.type ?? 'string',
+                )
+            } else {
+                value = parseEnvValue(
+                    key,
+                    String(raw),
+                    options.type ?? 'string',
+                )
             }
-            value = parseDefault(key, options.default, options.type ?? 'string')
-        } else {
-            value = parseEnvValue(key, String(raw), options.type ?? 'string')
-        }
 
-        const rule = options.rule as
-            | ((value: unknown) => boolean | void)
-            | undefined
-        if (rule?.(value) === false) {
-            throw new Error(`Invalid value for environment variable: ${key}`)
-        }
+            const rule = options.rule as
+                | ((value: unknown) => boolean | void)
+                | undefined
+            if (rule) {
+                try {
+                    if (rule(value) === false) {
+                        errors.push(
+                            `Invalid value for environment variable: ${key}`,
+                        )
+                        continue
+                    }
+                } catch (error) {
+                    const message =
+                        error instanceof Error ? error.message : String(error)
+                    errors.push(
+                        `Invalid value for environment variable: ${key}: ${message}`,
+                    )
+                    continue
+                }
+            }
 
-        result[key] = value
+            result[key] = value
+        } catch (error) {
+            errors.push(error instanceof Error ? error.message : String(error))
+        }
     }
 
-    return result as InferEnv<T>
+    return {
+        success: errors.length === 0,
+        error: errors,
+        env: result as InferEnv<T>,
+    }
 }

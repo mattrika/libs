@@ -389,17 +389,23 @@ values are converted to strings before parsing.
 | `default` | Matches `type`                                         | Used when missing from `process.env`. Validated against `type`; invalid values throw.    |
 | `rule`    | `(value) => boolean \| void`                           | Custom validation. Returning `false` or throwing fails validation.                       |
 
-Throws an `Error` when a required variable is missing, a value cannot be
-parsed, a rule rejects it, or a provided default does not match its type.
+Returns an object `{ success, error, env }`:
+
+| Field     | Type          | Description                                                           |
+| --------- | ------------- | --------------------------------------------------------------------- |
+| `success` | `boolean`     | `true` only when every environment variable passes validation.        |
+| `error`   | `string[]`    | Messages for all missing or invalid variables, collected in one pass. |
+| `env`     | `InferEnv<T>` | Parsed values. Only rely on this when `success` is `true`.            |
+
 Defaults are validated for every type; string defaults for `number`,
 `boolean`, `url`, and `json` are parsed the same way as env values, and
-non-string JSON defaults must be JSON-serializable. On success, returns an object whose keys have
-inferred types matching `type`.
+non-string JSON defaults must be JSON-serializable. Rules that throw are
+caught and their messages are added to `error`.
 
 ```typescript
 import { validateEnv } from '@mattrika/server-utils'
 
-const env = validateEnv({
+const { success, error, env } = validateEnv({
     PORT: { type: 'number', default: 3000, rule: (v) => v > 0 },
     DEBUG: { type: 'boolean', default: false },
     NODE_ENV: { default: 'development' },
@@ -407,28 +413,32 @@ const env = validateEnv({
     FEATURES: { type: 'json', default: { beta: false } },
 })
 
-// env.PORT: number, env.DEBUG: boolean, env.NODE_ENV: string,
-// env.DATABASE_URL: URL, env.FEATURES: JSONValue
+if (!success) {
+    console.error(error)
+} else {
+    // env.PORT: number, env.DEBUG: boolean, env.NODE_ENV: string,
+    // env.DATABASE_URL: URL, env.FEATURES: JSONValue
+}
 
 // Validate against a custom source instead of process.env
 const testEnv = validateEnv(
     { PORT: { type: 'number', default: 3000 } },
     { PORT: '8080' },
 )
-// testEnv.PORT === 8080
+// testEnv.success === true, testEnv.env.PORT === 8080
 ```
 
 #### Using `validateEnv` at server startup
 
-Call `validateEnv` **before** creating or starting the HTTP server, at module
-load time (or at the top of your `main()` function):
+Call `validateEnv` **before** creating or starting the HTTP server and exit
+when validation fails:
 
 ```typescript
 import { serve } from '@hono/node-server'
 import { validateEnv } from '@mattrika/server-utils'
 import { Hono } from 'hono'
 
-const env = validateEnv({
+const { success, error, env } = validateEnv({
     PORT: {
         type: 'number',
         default: 3000,
@@ -441,38 +451,24 @@ const env = validateEnv({
     },
 })
 
+if (!success) {
+    console.error('Invalid environment configuration:')
+    for (const message of error) {
+        console.error(`- ${message}`)
+    }
+    process.exit(1)
+}
+
 const app = new Hono()
 // Register routes using `env` here...
 
 serve({ fetch: app.fetch, port: env.PORT })
 ```
 
-If validation fails, `validateEnv` throws before `serve()` is called. Because
-the error is uncaught at startup, Node.js aborts the process with a non-zero
-exit code and prints the error and stack trace, so the server never starts
-with an invalid configuration.
-
-If you want a concise log message or need to run cleanup, catch the error
-explicitly and exit:
-
-```typescript
-function loadEnv() {
-    try {
-        return validateEnv({
-            PORT: { type: 'number', default: 3000 },
-            DATABASE_URL: { type: 'url' },
-        })
-    } catch (error) {
-        console.error(
-            'Invalid environment configuration:',
-            error instanceof Error ? error.message : error,
-        )
-        process.exit(1)
-    }
-}
-
-const env = loadEnv()
-```
+`validateEnv` does not throw on validation errors; it returns them in `error`.
+Check `success` explicitly and call `process.exit(1)` so the server never
+starts with an invalid configuration and the non-zero exit code signals
+failure to process managers (Docker, systemd, Kubernetes, etc.).
 
 Avoid calling `validateEnv` lazily inside request handlers; validate
 configuration once during startup so deployment fails fast.
