@@ -43,6 +43,11 @@ export type EnvVarConfig =
 export type EnvConfig = Record<string, EnvVarConfig>
 
 /**
+ * Source of raw environment values. `process.env` is assignable to this type.
+ */
+export type EnvSource = Record<string, string | number | boolean | undefined>
+
+/**
  * Maps an environment config to the parsed value type for each key.
  */
 export type InferEnv<T extends EnvConfig> = {
@@ -165,7 +170,7 @@ function parseEnvValue(key: string, raw: string, type: EnvVarType): unknown {
  */
 export function validateEnv<T extends EnvConfig>(
     config: T,
-    envSource: Record<string, string | undefined> = process.env,
+    envSource: EnvSource = process.env,
 ): InferEnv<T> {
     const result: Record<string, unknown> = {}
 
@@ -179,7 +184,7 @@ export function validateEnv<T extends EnvConfig>(
             }
             value = parseDefault(key, options.default, options.type ?? 'string')
         } else {
-            value = parseEnvValue(key, raw, options.type ?? 'string')
+            value = parseEnvValue(key, String(raw), options.type ?? 'string')
         }
 
         const rule = options.rule as

@@ -380,7 +380,8 @@ error via `throwHttpError`.
 Validates and parses environment values into a typed object. Each key in
 `config` is the environment variable name; its value describes how to parse
 and validate it. `envSource` defaults to `process.env` and can be overridden
-with any `Record<string, string | undefined>`.
+with any `Record<string, string | number | boolean | undefined>`; non-string
+values are converted to strings before parsing.
 
 | Option    | Type                                                   | Description                                                                              |
 | --------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
