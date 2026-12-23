@@ -18,7 +18,7 @@
     "peerDependencies": {
         "@hono/zod-openapi": "^1.6.3",
         "@node-rs/argon2": "^2.2.2",
-        "es-toolkit": "^1.52.0",
+        "es-toolkit": "^1.54.0",
         "hono": "^4.13.13",
         "pino": "^10.4.0",
         "stoker": "^2.0.1",

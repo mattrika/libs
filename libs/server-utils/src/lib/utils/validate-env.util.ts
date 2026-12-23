@@ -1,3 +1,5 @@
+import { isJSONValue } from 'es-toolkit'
+
 /**
  * Supported parsing types for environment variables.
  */
@@ -97,38 +99,11 @@ function parseDefault(key: string, value: unknown, type: EnvVarType): unknown {
 
     if (type === 'json') {
         if (typeof value === 'string') return parseEnvValue(key, value, 'json')
-        if (isJsonValue(value)) return value
+        if (isJSONValue(value)) return value as JsonValue
         throw new Error(`Environment variable ${key} must be valid JSON`)
     }
 
     return value
-}
-
-function isJsonValue(
-    value: unknown,
-    seen = new WeakSet<object>(),
-): value is JsonValue {
-    if (
-        value === null ||
-        typeof value === 'string' ||
-        typeof value === 'boolean'
-    ) {
-        return true
-    }
-    if (typeof value === 'number') return Number.isFinite(value)
-    if (typeof value !== 'object') return false
-    if (seen.has(value)) return false
-    seen.add(value)
-
-    if (Array.isArray(value)) {
-        return value.every((item) => isJsonValue(item, seen))
-    }
-    const proto = Object.getPrototypeOf(value)
-    if (proto !== Object.prototype && proto !== null) return false
-
-    const valid = Object.values(value).every((item) => isJsonValue(item, seen))
-    seen.delete(value)
-    return valid
 }
 
 function parseEnvValue(key: string, raw: string, type: EnvVarType): unknown {
