@@ -375,6 +375,35 @@ error via `throwHttpError`.
 
 **Returns:** `void`
 
+#### `validateEnv(config)`
+
+Validates and parses `process.env` values into a typed object. Each key in
+`config` is the environment variable name; its value describes how to parse
+and validate it.
+
+| Option    | Type                                | Description                                                        |
+| --------- | ----------------------------------- | ------------------------------------------------------------------ |
+| `type`    | `'string' \| 'number' \| 'boolean'` | Parsing type. Defaults to `'string'`.                              |
+| `default` | Matches `type`                      | Used when the variable is missing from `process.env`.              |
+| `rule`    | `(value) => boolean \| void`        | Custom validation. Returning `false` or throwing fails validation. |
+
+Throws an `Error` when a required variable is missing, a value cannot be
+parsed, or a rule rejects it. On success, returns an object whose keys have
+inferred types matching `type`.
+
+```typescript
+import { validateEnv } from '@mattrika/server-utils'
+
+const env = validateEnv({
+    PORT: { type: 'number', default: 3000, rule: (v) => v > 0 },
+    DEBUG: { type: 'boolean', default: false },
+    NODE_ENV: { default: 'development' },
+    DATABASE_URL: { rule: (v) => v.startsWith('postgres://') },
+})
+
+// env.PORT: number, env.DEBUG: boolean, env.NODE_ENV: string
+```
+
 #### `buildPaginationResponse(page, size, total)`
 
 Builds a normalized pagination envelope from raw query values.
